@@ -45,6 +45,8 @@
   "lullvane.settings.menu.player_count.description": "Asks play.lullvane.com while the title screen is open.",
   "lullvane.settings.menu.key_names": "Your keys in hints",
   "lullvane.settings.menu.key_names.description": "Tells Lullvane which keys you use, so that hints name the right ones.",
+  "lullvane.settings.menu.mount_sprint": "Sprint key on mounts",
+  "lullvane.settings.menu.mount_sprint.description": "Tells Lullvane when you press it in the saddle, so that your mount speeds up.",
   "lullvane.settings.menu.hub_panorama": "Hub panorama",
   "lullvane.settings.menu.hub_panorama.description": "The Lullvane hub behind every menu.",
   "lullvane.settings.menu.loading_screen": "Lullvane loading screens",

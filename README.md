@@ -15,6 +15,7 @@ You don't need it to play: the server takes every plain 1.21.1 client at `play.l
 - One window has the settings most people look for: four graphics profiles from "Max FPS" to "Cinematic", video options,
   language and menu.
 - On the server, hints name the keys you really use, and the bookmarks beside the journal can be clicked.
+- Your sprint key also works on Lullvane's mounts. Minecraft itself keeps it from the server while you ride.
 - Armour that shines in the dark keeps shining when a shader pack is on.
 
 The mod speaks English and German. Title screen, panorama, loading screens and tips can be switched off one by one, and
@@ -33,16 +34,18 @@ title screen links to your list of mods and the settings to the shader menu. The
 
 ## What it sends
 
-Two things, and each has a switch under *Lullvane Settings > Menu & language*:
+Three things, and each has a switch under *Lullvane Settings > Menu & language*:
 
 | What | When | To whom | Switch |
 |---|---|---|---|
 | A status request, the same one Minecraft's server list makes. The answer holds the player count. | Every 30 seconds while the title screen is open | `play.lullvane.com` | Player count |
 | The keys you have bound to 27 of Minecraft's own controls, such as Sneak and Left Shift | After joining and when you change one | Servers that listen on the channel `lullvane:keys` | Your keys in hints |
+| Whether you hold the sprint key | Once after joining, then when it changes while you ride | Servers that listen on the channel `lullvane:sprint` | Sprint key on mounts |
 
 The server needs the keys to write "Sneak [C]" instead of "Sneak [Shift]". It holds them in memory while you are online
 and forgets them when you leave. The code is in
-[`KeyBindingReporter`](src/main/java/com/lullvane/client/network/KeyBindingReporter.java) and
+[`KeyBindingReporter`](src/main/java/com/lullvane/client/network/KeyBindingReporter.java),
+[`SprintReporter`](src/main/java/com/lullvane/client/network/SprintReporter.java) and
 [`ServerStatusMonitor`](src/main/java/com/lullvane/client/server/ServerStatusMonitor.java). There are no analytics, and
 the mod downloads nothing.
 

@@ -102,6 +102,12 @@ final class TestClient {
         sleep(100);
     }
 
+    void key(int key, boolean pressed) throws InterruptedException {
+        run(client -> client.keyboardHandler.keyPress(client.getWindow().getWindow(), key, GLFW.glfwGetKeyScancode(key),
+            pressed ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0));
+        sleep(100);
+    }
+
     void moveMouseAway() throws InterruptedException {
         run(client -> moveMouse(client, 0, 0));
         sleep(400);

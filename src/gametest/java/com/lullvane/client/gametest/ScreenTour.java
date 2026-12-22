@@ -8,11 +8,14 @@ import com.lullvane.client.gui.screen.LullvaneTitleScreen;
 import com.lullvane.client.gui.screen.WelcomeScreen;
 import com.lullvane.client.network.HotspotsPayload;
 import com.lullvane.client.network.KeyBindingsPayload;
+import com.lullvane.client.network.SprintPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
@@ -30,6 +33,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,6 +45,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,6 +71,7 @@ public final class ScreenTour implements ClientModInitializer {
     private static final int BOOKMARK_SLOT = 9;
 
     private volatile KeyBindingsPayload receivedKeys;
+    private volatile SprintPayload receivedSprint;
     private volatile AssertionError failure;
 
     @Override
@@ -74,8 +82,10 @@ public final class ScreenTour implements ClientModInitializer {
             }
         });
         // Not right away: the mod registers the message, and Fabric starts the two in any order.
-        ClientLifecycleEvents.CLIENT_STARTED.register(minecraft ->
-            ServerPlayNetworking.registerGlobalReceiver(KeyBindingsPayload.TYPE, (payload, context) -> receivedKeys = payload));
+        ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> {
+            ServerPlayNetworking.registerGlobalReceiver(KeyBindingsPayload.TYPE, (payload, context) -> receivedKeys = payload);
+            ServerPlayNetworking.registerGlobalReceiver(SprintPayload.TYPE, (payload, context) -> receivedSprint = payload);
+        });
         Thread.ofPlatform().name("Screen tour").daemon().start(() -> {
             try {
                 FakeServer.start();
@@ -268,7 +278,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitForScreen(LullvaneTitleScreen.class);
     }
 
-    /** The parts that need a world: the profiles, the reported keys and the hotspots. */
+    /** The parts that need a world: the profiles, the reported keys, the sprint key on a horse and the hotspots. */
     private void world(TestClient client) throws InterruptedException {
         Map<String, String> shaders = shaderSettings();
         client.run(ScreenTour::createWorld);
@@ -286,7 +296,40 @@ public final class ScreenTour implements ClientModInitializer {
         check(receivedKeys != null, "The server did not get the keys");
         check(receivedKeys.keys().stream().anyMatch(key -> key.binding().equals("key.inventory") && key.key().equals("key.keyboard.e")),
             "The server got the wrong keys: " + receivedKeys);
+        sprintKey(client);
         hotspot(client);
+    }
+
+    /** The sprint key on another key than usual: the server hears nothing of it on foot, and every press on a horse. */
+    private void sprintKey(TestClient client) throws InterruptedException {
+        client.run(minecraft -> {
+            minecraft.options.keyShift.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_C));
+            minecraft.options.keySprint.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_SHIFT));
+            KeyMapping.resetMapping();
+        });
+        client.key(GLFW.GLFW_KEY_LEFT_SHIFT, true);
+        client.sleep(1000);
+        check(new SprintPayload(false).equals(receivedSprint), "On foot the server heard " + receivedSprint);
+        client.key(GLFW.GLFW_KEY_LEFT_SHIFT, false);
+
+        client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> {
+            ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+            Horse horse = EntityType.HORSE.spawn(player.serverLevel(), player.blockPosition(), MobSpawnType.COMMAND);
+            horse.setTamed(true);
+            player.startRiding(horse, true);
+        }));
+        client.waitUntil("the horse", minecraft -> minecraft.player.isPassenger());
+        for (boolean pressed : new boolean[] {true, false, true}) {
+            client.key(GLFW.GLFW_KEY_LEFT_SHIFT, pressed);
+            client.sleep(1000);
+            check(new SprintPayload(pressed).equals(receivedSprint), "In the saddle the server heard " + receivedSprint);
+        }
+        client.run(minecraft -> minecraft.getSingleplayerServer().execute(() ->
+            minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst().stopRiding()));
+        client.waitUntil("the ground", minecraft -> !minecraft.player.isPassenger());
+        client.sleep(1000);
+        check(new SprintPayload(false).equals(receivedSprint), "After getting off the server heard " + receivedSprint);
+        client.key(GLFW.GLFW_KEY_LEFT_SHIFT, false);
     }
 
     /** A bookmark beside a chest: it lights up under the mouse, and a click on it takes the item out of its slot. */

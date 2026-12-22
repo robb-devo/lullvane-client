@@ -28,6 +28,8 @@ public final class LullvaneConfig {
     public boolean playerCount = true;
     /** Tell a Lullvane server which keys the player uses, so that its hints name them. */
     public boolean keyNames = true;
+    /** Tell a Lullvane server when the player presses the sprint key on a mount. */
+    public boolean mountSprint = true;
 
     private LullvaneConfig() {
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- Your sprint key works on Lullvane's mounts, whichever key it is. Minecraft tells a server about it on foot, but not
+  while you ride. It has a switch under *Menu & language*.
+
 ## 2.0.1
 
 - The photos also appear when you join through `lullvane.com` instead of `play.lullvane.com`, and the Join button uses

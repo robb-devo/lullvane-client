@@ -45,6 +45,8 @@
   "lullvane.settings.menu.player_count.description": "Fragt play.lullvane.com, solange das Hauptmenü offen ist.",
   "lullvane.settings.menu.key_names": "Deine Tasten in Hinweisen",
   "lullvane.settings.menu.key_names.description": "Sagt Lullvane, welche Tasten du benutzt, damit Hinweise die richtigen nennen.",
+  "lullvane.settings.menu.mount_sprint": "Sprint-Taste auf Reittieren",
+  "lullvane.settings.menu.mount_sprint.description": "Sagt Lullvane, wenn du sie im Sattel drückst, damit dein Reittier losrennt.",
   "lullvane.settings.menu.hub_panorama": "Hub-Panorama",
   "lullvane.settings.menu.hub_panorama.description": "Der Lullvane-Hub hinter jedem Menü.",
   "lullvane.settings.menu.loading_screen": "Lullvane-Ladebildschirme",

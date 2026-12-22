@@ -37,6 +37,17 @@ class PayloadTest {
     }
 
     @Test
+    void sprint() {
+        for (boolean pressed : new boolean[] {false, true}) {
+            String bytes = pressed ? "0101" : "0100";
+            ByteBuf written = Unpooled.buffer();
+            SprintPayload.CODEC.encode(written, new SprintPayload(pressed));
+            assertEquals(bytes, ByteBufUtil.hexDump(written));
+            assertEquals(new SprintPayload(pressed), SprintPayload.CODEC.decode(buffer(bytes)));
+        }
+    }
+
+    @Test
     void hotspots() {
         HotspotsPayload payload = new HotspotsPayload(List.of(new HotspotsPayload.Hotspot(9,
             new ScreenRectangle(-80, 35, 105, 18), new ScreenRectangle(-17, 37, 39, 14))));
