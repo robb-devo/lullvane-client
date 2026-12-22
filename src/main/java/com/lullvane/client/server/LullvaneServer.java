@@ -8,11 +8,17 @@ import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+import java.util.Set;
+
 /** The network's address and the way onto it. */
 public final class LullvaneServer {
     public static final String ADDRESS = "play.lullvane.com";
     public static final String WEBSITE = "https://lullvane.com";
     public static final String DISCORD = "https://discord.gg/7BWHJaZChb";
+
+    /** Every address that leads to the network. Whole names only, or {@code lullvane.com.example.org} would pass for us. */
+    private static final Set<String> HOSTS = Set.of(ADDRESS, "lullvane.com");
 
     /** Where Minecraft connected last. */
     @Nullable
@@ -30,8 +36,8 @@ public final class LullvaneServer {
         return destination != null && isLullvane(destination) && !Minecraft.getInstance().hasSingleplayerServer();
     }
 
-    private static boolean isLullvane(ServerAddress address) {
-        return address.getHost().equalsIgnoreCase(ADDRESS);
+    static boolean isLullvane(ServerAddress address) {
+        return HOSTS.contains(address.getHost().toLowerCase(Locale.ROOT));
     }
 
     public static void join(Screen parent) {

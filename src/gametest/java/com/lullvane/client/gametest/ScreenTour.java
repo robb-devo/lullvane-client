@@ -2,6 +2,7 @@ package com.lullvane.client.gametest;
 
 import com.lullvane.client.config.LullvaneConfig;
 import com.lullvane.client.graphics.GraphicsProfile;
+import com.lullvane.client.gui.loading.JoinScreens;
 import com.lullvane.client.gui.screen.LullvaneSettingsScreen;
 import com.lullvane.client.gui.screen.LullvaneTitleScreen;
 import com.lullvane.client.gui.screen.WelcomeScreen;
@@ -22,6 +23,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -101,10 +104,13 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitUntil("the loading screen", minecraft -> minecraft.getOverlay() != null);
         client.sleep(2500);
         client.picture("start");
-        client.waitForScreen(AccessibilityOnboardingScreen.class);
-        client.settle();
-        client.picture("accessibility");
-        client.click("gui.continue");
+        // A modpack can have answered this one for the player
+        if (client.ask(minecraft -> minecraft.options.onboardAccessibility)) {
+            client.waitForScreen(AccessibilityOnboardingScreen.class);
+            client.settle();
+            client.picture("accessibility");
+            client.click("gui.continue");
+        }
         client.waitForScreen(WelcomeScreen.class);
         client.settle();
         client.picture("welcome");
@@ -199,6 +205,14 @@ public final class ScreenTour implements ClientModInitializer {
         return new DisconnectedScreen(new TitleScreen(), Component.translatable("disconnect.lost"), Component.translatable(reason));
     }
 
+    /** As from an entry in the server list. */
+    private static void connect(TestClient client, String address) throws InterruptedException {
+        client.run(minecraft -> ConnectScreen.startConnecting(new TitleScreen(), minecraft, ServerAddress.parseString(address),
+            new ServerData(address, address, ServerData.Type.OTHER), false, null));
+        client.waitForScreen(ConnectScreen.class);
+        client.settle();
+    }
+
     private static void joining(TestClient client) throws InterruptedException {
         client.show(minecraft -> new TitleScreen());
         client.click("lullvane.title.join");
@@ -214,6 +228,17 @@ public final class ScreenTour implements ClientModInitializer {
         client.hover("gui.cancel");
         client.picture("connecting_cancel");
         client.clickHere();
+        client.waitForScreen(LullvaneTitleScreen.class);
+
+        connect(client, "play.lullvane.com.example.org");
+        check(client.ask(minecraft -> JoinScreens.layerOf(minecraft.screen) == null), "Our photo on the way to another server");
+        client.picture("connecting_elsewhere");
+        client.click("gui.cancel");
+        client.waitForScreen(LullvaneTitleScreen.class);
+        connect(client, "lullvane.com");
+        check(client.ask(minecraft -> JoinScreens.layerOf(minecraft.screen) != null), "No photo on the way to lullvane.com");
+        client.picture("connecting_short_address");
+        client.click("gui.cancel");
         client.waitForScreen(LullvaneTitleScreen.class);
 
         client.show(minecraft -> new ReceivingLevelScreen(() -> false, ReceivingLevelScreen.Reason.OTHER));
@@ -270,10 +295,10 @@ public final class ScreenTour implements ClientModInitializer {
             ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
             SimpleContainer container = new SimpleContainer(27);
             container.setItem(BOOKMARK_SLOT, new ItemStack(Items.BELL));
-            ServerPlayNetworking.send(player, new HotspotsPayload(List.of(new HotspotsPayload.Hotspot(BOOKMARK_SLOT,
-                new ScreenRectangle(-80, 35, 70, 18), new ScreenRectangle(-80, 35, 70, 18)))));
             player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> ChestMenu.threeRows(id, inventory, container),
                 Component.literal("Journal")));
+            ServerPlayNetworking.send(player, new HotspotsPayload(List.of(new HotspotsPayload.Hotspot(BOOKMARK_SLOT,
+                new ScreenRectangle(-80, 35, 70, 18), new ScreenRectangle(-80, 35, 70, 18)))));
         }));
         client.waitForScreen(ContainerScreen.class);
         client.run(minecraft -> {

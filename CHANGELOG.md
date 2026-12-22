@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- The photos also appear when you join through `lullvane.com` instead of `play.lullvane.com`, and the Join button uses
+  that entry of your server list too.
+- The mod installs on Minecraft 1.21.1 only, the version it is made for. 2.0.0 also let itself be installed on later
+  1.21 versions.
+
 ## 2.0.0
 
 The first public version. Earlier ones only came with our own modpack; this one is a rewrite.
