@@ -1,0 +1,85 @@
+# Lullvane Client
+
+The client mod for [Lullvane](https://lullvane.com), a Minecraft MMO network for Java Edition 1.21.1. It puts our hub
+behind the title screen, takes you to the server with one click and shows photos from the world while you wait.
+
+You don't need it to play: the server takes every plain 1.21.1 client at `play.lullvane.com`.
+
+![Title screen](docs/title.jpg)
+
+## What it does
+
+- The title screen shows the hub all around you, a button that joins Lullvane and how many players are online.
+- On the way to Lullvane you see a photo of a place in the world, its name and a tip. Connections to other servers look
+  as they always do.
+- One window has the settings most people look for: four graphics profiles from "Max FPS" to "Cinematic", video options,
+  language and menu.
+- On the server, hints name the keys you really use, and the bookmarks beside the journal can be clicked.
+- Armour that shines in the dark keeps shining when a shader pack is on.
+
+The mod speaks English and German. Title screen, panorama, loading screens and tips can be switched off one by one, and
+Minecraft's own come back.
+
+| ![Loading screen](docs/loading.jpg) | ![Settings](docs/settings.jpg) |
+|---|---|
+
+## Install
+
+You need [Fabric Loader](https://fabricmc.net/use/) 0.16.10 or newer and
+[Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21.1. Put the jar into your `mods` folder.
+
+[Mod Menu](https://modrinth.com/mod/modmenu) and [Iris](https://modrinth.com/mod/iris) are optional. With them, the
+title screen links to your list of mods and the settings to the shader menu. The mod never changes your shaders.
+
+## What it sends
+
+Two things, and each has a switch under *Lullvane Settings > Menu & language*:
+
+| What | When | To whom | Switch |
+|---|---|---|---|
+| A status request, the same one Minecraft's server list makes. The answer holds the player count. | Every 30 seconds while the title screen is open | `play.lullvane.com` | Player count |
+| The keys you have bound to 27 of Minecraft's own controls, such as Sneak and Left Shift | After joining and when you change one | Servers that listen on the channel `lullvane:keys` | Your keys in hints |
+
+The server needs the keys to write "Sneak [C]" instead of "Sneak [Shift]". It holds them in memory while you are online
+and forgets them when you leave. The code is in
+[`KeyBindingReporter`](src/main/java/com/lullvane/client/network/KeyBindingReporter.java) and
+[`ServerStatusMonitor`](src/main/java/com/lullvane/client/server/ServerStatusMonitor.java). There are no analytics, and
+the mod downloads nothing.
+
+## Build
+
+```
+./gradlew build
+```
+
+The jar lands in `build/libs`. Gradle itself has to run on Java 25, because Fabric Loom asks for it. The mod is built
+with Java 21, which Gradle fetches if it is missing.
+
+`./gradlew runGametest` starts the real game as a new player, clicks through every screen, checks what the mod sends and
+saves pictures in `build/gametest/screenshots`. It ends by itself after a few minutes.
+
+| Package | |
+|---|---|
+| `gui` | Drawing in real pixels, so the menus look the same at every GUI scale |
+| `gui.screen`, `gui.widget` | Title screen, welcome screen, settings and what they are made of |
+| `gui.loading` | Start-up, joining and the tips |
+| `network` | The two messages between mod and server |
+| `server` | Address, joining, status request |
+| `graphics` | Graphics profiles, and which one suits the graphics card |
+| `render` | The shine of armour under a shader pack |
+| `mixin` | The six places where Fabric API has no event for what we need |
+
+Bugs and ideas are welcome in the [issues](https://github.com/robb-devo/lullvane-client/issues) or on
+[Discord](https://discord.gg/7BWHJaZChb).
+
+## How it was made
+
+Code and texts were written with an AI assistant (Claude), directed and tested by us. So was the script that draws the
+pixel lettering of wordmark and icon. The photos and the panorama are not generated: they are screenshots of our world,
+taken in the game with [Complementary Reimagined](https://modrinth.com/shader/complementary-reimagined) by EminGT.
+
+## Licence
+
+[MIT](LICENSE). It does not cover the name Lullvane and the logo, so please give your own version its own.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

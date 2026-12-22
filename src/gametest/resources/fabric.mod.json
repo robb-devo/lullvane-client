@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "lullvane-gametest",
+  "version": "1",
+  "name": "Lullvane screen tour",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.lullvane.client.gametest.ScreenTour"
+    ]
+  },
+  "mixins": [
+    "lullvane-gametest.mixins.json"
+  ],
+  "depends": {
+    "lullvane": "*"
+  }
+}

@@ -1,0 +1,126 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+group = 'com.lullvane'
+
+base {
+    archivesName = 'lullvane-client'
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+sourceSets {
+    // A small mod of its own that walks through every screen in the real game: ./gradlew runGametest
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/lullvane.accesswidener')
+
+    mods {
+        lullvane {
+            sourceSet sourceSets.main
+        }
+        'lullvane-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        gametest {
+            client()
+            name = 'Screen tour'
+            source sourceSets.gametest
+            runDir = 'build/gametest'
+            programArgs '--width', '1920', '--height', '1080'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Optional mods Lullvane links to. They are not part of the jar.
+    modCompileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    modCompileOnly "maven.modrinth:iris:${iris_version}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    def properties = [
+        version          : project.version,
+        minecraft_version: minecraft_version,
+        loader_version   : loader_version
+    ]
+    inputs.properties properties
+    filesMatching('fabric.mod.json') {
+        expand properties
+    }
+}
+
+// Gradle itself needs Java 25 for Loom. The mod is compiled, tested and run with the Java that Minecraft 1.21.1 comes with.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all,-processing,-classfile,-serial,-this-escape', '-Werror']
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    from('LICENSE')
+}
+
+// The tour begins with a new player: no worlds, no config, nothing but the options in this folder.
+def newPlayer = tasks.register('newPlayer', Sync) {
+    from 'src/gametest/player'
+    into 'build/gametest'
+}
+
+tasks.named('runGametest') {
+    dependsOn newPlayer
+}
+
+// The tour as a jar, to run it inside a modpack.
+def gametestJar = tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = gametestJar.flatMap { it.archiveFile }
+    archiveClassifier = 'gametest'
+    destinationDirectory = layout.buildDirectory.dir('gametest-libs')
+}

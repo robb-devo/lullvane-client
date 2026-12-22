@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "lullvane",
+  "version": "${version}",
+  "name": "Lullvane",
+  "description": "The menus of the Lullvane network: a title screen in the hub, one click to join, loading screens with photos from the world and graphics profiles for every PC.",
+  "authors": [
+    "robb-devo"
+  ],
+  "contact": {
+    "homepage": "https://lullvane.com",
+    "sources": "https://github.com/robb-devo/lullvane-client",
+    "issues": "https://github.com/robb-devo/lullvane-client/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/lullvane/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.lullvane.client.LullvaneClient"
+    ],
+    "modmenu": [
+      "com.lullvane.client.integration.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "lullvane.mixins.json"
+  ],
+  "accessWidener": "lullvane.accesswidener",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "fabric-api": "*",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "iris": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/7BWHJaZChb"
+      }
+    }
+  }
+}

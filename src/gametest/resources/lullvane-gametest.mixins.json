@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.lullvane.client.gametest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MouseHandlerAccessor",
+    "ServerNameResolverMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

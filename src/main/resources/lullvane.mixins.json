@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.lullvane.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ConnectScreenMixin",
+    "HumanoidArmorLayerMixin",
+    "JoinStatusMixin",
+    "LoadingOverlayMixin",
+    "MinecraftMixin",
+    "PanoramaRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
