@@ -235,6 +235,7 @@ public final class LullvaneSettingsScreen extends PixelScreen {
         y = addSwitch(content, x, y, width, "player_count", () -> config.playerCount, value -> config.playerCount = value);
         y = addSwitch(content, x, y, width, "key_names", () -> config.keyNames, value -> config.keyNames = value);
         y = addSwitch(content, x, y, width, "mount_sprint", () -> config.mountSprint, value -> config.mountSprint = value);
+        y = addSwitch(content, x, y, width, "mount_roll_view", () -> config.mountRollView, value -> config.mountRollView = value);
         y = addSwitch(content, x, y, width, "hub_panorama", () -> config.hubPanorama, value -> {
             config.hubPanorama = value;
             if (!value) {

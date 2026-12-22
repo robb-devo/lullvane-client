@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.3
+
+- Riders stay in the saddle when a mount leans, climbs or rolls over. Minecraft draws every passenger upright.
+- In first person the view goes round with a roll. It has a switch under *Menu & language*.
+
 ## 2.0.2
 
 - Your sprint key works on Lullvane's mounts, whichever key it is. Minecraft tells a server about it on foot, but not
