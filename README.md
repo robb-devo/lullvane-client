@@ -74,9 +74,10 @@ Bugs and ideas are welcome in the [issues](https://github.com/robb-devo/lullvane
 
 ## How it was made
 
-Code and texts were written with an AI assistant (Claude), directed and tested by us. So was the script that draws the
-pixel lettering of wordmark and icon. The photos and the panorama are not generated: they are screenshots of our world,
-taken in the game with [Complementary Reimagined](https://modrinth.com/shader/complementary-reimagined) by EminGT.
+Code and texts were written with an AI assistant (Claude) under our direction. So was the script that draws the pixel
+lettering of wordmark and icon. Every push is tested by the unit tests and by a walk through all screens in the real game.
+The photos and the panorama are not generated: they are screenshots of our world, taken in the game with
+[Complementary Reimagined](https://modrinth.com/shader/complementary-reimagined) by EminGT.
 
 ## Licence
 
