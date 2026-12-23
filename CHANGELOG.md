@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.4
+
+- Shoulder plates, wings and spikes of Lullvane's armour sit exactly on the body, and lean and roll with it in the
+  saddle. Without the mod they stay upright on a mount that leans.
+
 ## 2.0.3
 
 - Riders stay in the saddle when a mount leans, climbs or rolls over. Minecraft draws every passenger upright.
