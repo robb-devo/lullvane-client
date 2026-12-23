@@ -1,5 +1,8 @@
 # Lullvane Client
 
+**Get the pack:** download [Lullvane-Pack.mrpack](https://github.com/robb-devo/lullvane-client/raw/download/Lullvane-Pack.mrpack)
+and open it with the [Modrinth App](https://modrinth.com/app). That is all: the mod is already inside.
+
 The client mod for [Lullvane](https://lullvane.com), a Minecraft MMO network for Java Edition 1.21.1. It puts our hub
 behind the title screen, takes you to the server with one click and shows photos from the world while you wait.
 
@@ -29,7 +32,8 @@ Minecraft's own come back.
 ## Install
 
 You need [Fabric Loader](https://fabricmc.net/use/) 0.16.10 or newer and
-[Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21.1. Put the jar into your `mods` folder.
+[Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21.1. Put the jar into your `mods` folder, or take the pack
+from the top of this page, which brings everything.
 
 [Mod Menu](https://modrinth.com/mod/modmenu) and [Iris](https://modrinth.com/mod/iris) are optional. With them, the
 title screen links to your list of mods and the settings to the shader menu. The mod never changes your shaders.
