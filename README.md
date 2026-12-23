@@ -17,6 +17,7 @@ You don't need it to play: the server takes every plain 1.21.1 client at `play.l
 - On the server, hints name the keys you really use, and the bookmarks beside the journal can be clicked.
 - Your sprint key also works on Lullvane's mounts. Minecraft itself keeps it from the server while you ride.
 - Riders lean and roll with the mount they sit on, where Minecraft would draw them upright.
+- Shoulder plates, wings and spikes of armour turn and lean exactly with the body that wears them.
 - Armour that shines in the dark keeps shining when a shader pack is on.
 
 The mod speaks English and German. Title screen, panorama, loading screens and tips can be switched off one by one, and
