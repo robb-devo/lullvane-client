@@ -4,6 +4,7 @@ import com.lullvane.client.config.LullvaneConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Slows the mouse down while a weapon with sights is held to the eye, as Minecraft does for a spyglass. Lullvane marks such a
@@ -13,7 +14,8 @@ public final class AimedWeapon {
     private static final String ZOOM = "lullvane:zoom";
 
     /** The item looked at last: the mouse asks many times a second. */
-    private static ItemStack lastItem = ItemStack.EMPTY;
+    @Nullable
+    private static ItemStack lastItem;
     private static float lastZoom = 1.0F;
 
     private AimedWeapon() {
