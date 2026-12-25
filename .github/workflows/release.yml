@@ -47,4 +47,7 @@ jobs:
             cat release/SHA256.txt
             echo '```'
           } > notes.md
-          gh release create "$TAG" release/* --title "Lullvane Client ${TAG#v}" --notes-file notes.md
+          # A tag made on GitHub's release page already has its release.
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag
+          gh release edit "$TAG" --title "Lullvane Client ${TAG#v}" --notes-file notes.md
+          gh release upload "$TAG" release/* --clobber
