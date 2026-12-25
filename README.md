@@ -3,6 +3,9 @@
 **Get the pack:** download [Lullvane-Pack.mrpack](https://github.com/robb-devo/lullvane-client/raw/download/Lullvane-Pack.mrpack)
 and open it with the [Modrinth App](https://modrinth.com/app). That is all: the mod is already inside.
 
+**Update:** put [lullvane-client-2.0.4.jar](https://github.com/robb-devo/lullvane-client/raw/download/lullvane-client-2.0.4.jar)
+into the `mods` folder of your profile and delete the older one there. Your settings stay as they are.
+
 The client mod for [Lullvane](https://lullvane.com), a Minecraft MMO network for Java Edition 1.21.1. It puts our hub
 behind the title screen, takes you to the server with one click and shows photos from the world while you wait.
 
