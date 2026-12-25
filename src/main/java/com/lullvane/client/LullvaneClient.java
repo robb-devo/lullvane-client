@@ -1,9 +1,12 @@
 package com.lullvane.client;
 
 import com.lullvane.client.gui.loading.JoinScreens;
-import com.lullvane.client.network.Hotspots;
 import com.lullvane.client.network.KeyBindingReporter;
+import com.lullvane.client.network.MenuAreas;
+import com.lullvane.client.network.ModVersionReporter;
 import com.lullvane.client.network.SprintReporter;
+import com.lullvane.client.render.CameraShake;
+import com.lullvane.client.server.PackPreloader;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -18,9 +21,12 @@ public final class LullvaneClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         JoinScreens.register();
-        Hotspots.register();
+        MenuAreas.register();
         KeyBindingReporter.register();
         SprintReporter.register();
+        ModVersionReporter.register();
+        CameraShake.register();
+        PackPreloader.register();
     }
 
     public static ResourceLocation id(String path) {

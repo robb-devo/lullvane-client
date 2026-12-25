@@ -21,6 +21,11 @@ class PayloadTest {
         + "ffb0" + "0023" + "0069" + "0012"
         + "ffef" + "0025" + "0027" + "000e"
         + "0000" + "0000";
+    private static final String AREA = "07"
+        + "ffe7" + "0011" + "0018" + "0012"
+        + "ffe7" + "0013" + "0018" + "000e"
+        + "4cfff4dc" + "b4d9ae52"
+        + "06" + "224869" + "2122" + "20";
 
     private static FriendlyByteBuf buffer(String hex) {
         return new FriendlyByteBuf(Unpooled.wrappedBuffer(ByteBufUtil.decodeHexDump(hex)));
@@ -62,5 +67,57 @@ class PayloadTest {
         FriendlyByteBuf newer = buffer("02" + HOTSPOTS.substring(2) + "abcdef");
         assertEquals(new HotspotsPayload(List.of()), HotspotsPayload.CODEC.decode(newer));
         assertEquals(0, newer.readableBytes());
+    }
+
+    private static AreasPayload areas() {
+        return new AreasPayload(42, List.of(new AreasPayload.Area(7, new ScreenRectangle(-25, 17, 24, 18),
+            new ScreenRectangle(-25, 19, 24, 14), 0x4CFFF4DC, 0xB4D9AE52, "\"Hi!\" ")));
+    }
+
+    @Test
+    void menuAreas() {
+        String bytes = "01" + "2a" + "01" + "20" + AREA;
+        FriendlyByteBuf written = new FriendlyByteBuf(Unpooled.buffer());
+        AreasPayload.CODEC.encode(written, areas());
+        assertEquals(bytes, ByteBufUtil.hexDump(written));
+        assertEquals(areas(), AreasPayload.CODEC.decode(buffer(bytes)));
+    }
+
+    @Test
+    void whatANewerServerAddsToMenuAreasIsSkipped() {
+        FriendlyByteBuf newer = buffer("01" + "2a" + "01" + "22" + AREA + "beef" + "abcdef");
+        assertEquals(areas(), AreasPayload.CODEC.decode(newer));
+        assertEquals(0, newer.readableBytes());
+        assertEquals(List.of(), AreasPayload.CODEC.decode(buffer("02" + "abcdef")).areas());
+    }
+
+    @Test
+    void areaClick() {
+        String bytes = "01" + "2a" + "07" + "01" + "01";
+        AreaClickPayload payload = new AreaClickPayload(42, 7, 1, true);
+        FriendlyByteBuf written = new FriendlyByteBuf(Unpooled.buffer());
+        AreaClickPayload.CODEC.encode(written, payload);
+        assertEquals(bytes, ByteBufUtil.hexDump(written));
+        assertEquals(payload, AreaClickPayload.CODEC.decode(buffer(bytes)));
+    }
+
+    @Test
+    void effect() {
+        String bytes = "01" + "05" + "7368616b65" + "3f000000" + "0a";
+        EffectPayload payload = new EffectPayload(EffectPayload.SHAKE, 0.5F, 10);
+        FriendlyByteBuf written = new FriendlyByteBuf(Unpooled.buffer());
+        EffectPayload.CODEC.encode(written, payload);
+        assertEquals(bytes, ByteBufUtil.hexDump(written));
+        assertEquals(payload, EffectPayload.CODEC.decode(buffer(bytes + "abcdef")));
+        assertEquals("", EffectPayload.CODEC.decode(buffer("02" + "abcdef")).effect());
+    }
+
+    @Test
+    void modVersion() {
+        String bytes = "01" + "05" + "322e302e34";
+        FriendlyByteBuf written = new FriendlyByteBuf(Unpooled.buffer());
+        ModVersionPayload.CODEC.encode(written, new ModVersionPayload("2.0.4"));
+        assertEquals(bytes, ByteBufUtil.hexDump(written));
+        assertEquals(new ModVersionPayload("2.0.4"), ModVersionPayload.CODEC.decode(buffer(bytes)));
     }
 }

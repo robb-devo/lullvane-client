@@ -6,3 +6,5 @@ accessible field net/minecraft/client/gui/screens/ReceivingLevelScreen reason Ln
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
 accessible field net/minecraft/client/gui/screens/Screen PANORAMA Lnet/minecraft/client/renderer/PanoramaRenderer;
+accessible field net/minecraft/client/resources/server/DownloadedPackSource downloadQueue Lnet/minecraft/server/packs/DownloadQueue;
+accessible field net/minecraft/server/packs/DownloadQueue cacheDir Ljava/nio/file/Path;

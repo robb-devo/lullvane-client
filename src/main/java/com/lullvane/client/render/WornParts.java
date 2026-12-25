@@ -2,12 +2,10 @@ package com.lullvane.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
  * here the parts get its exact turn, and its lean in the saddle.
  */
 public final class WornParts {
-    private static final String PLUGIN_TAGS = "PublicBukkitValues";
     private static final String WORN = "lullvane:worn";
 
     private WornParts() {
@@ -28,8 +25,7 @@ public final class WornParts {
         if (!stand.isMarker() || !(stand.getVehicle() instanceof AbstractClientPlayer player)) {
             return null;
         }
-        CustomData data = stand.getItemBySlot(EquipmentSlot.HEAD).get(DataComponents.CUSTOM_DATA);
-        return data != null && data.contains(PLUGIN_TAGS) && data.copyTag().getCompound(PLUGIN_TAGS).contains(WORN) ? player : null;
+        return PluginTags.of(stand.getItemBySlot(EquipmentSlot.HEAD)).contains(WORN) ? player : null;
     }
 
     /** The way Minecraft turns this player's body in the frame it draws. */

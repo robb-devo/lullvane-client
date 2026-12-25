@@ -50,11 +50,11 @@ public record HotspotsPayload(List<Hotspot> hotspots) implements CustomPacketPay
         }
     }
 
-    private static ScreenRectangle readArea(FriendlyByteBuf buffer) {
+    static ScreenRectangle readArea(FriendlyByteBuf buffer) {
         return new ScreenRectangle(buffer.readShort(), buffer.readShort(), buffer.readShort(), buffer.readShort());
     }
 
-    private static void writeArea(FriendlyByteBuf buffer, ScreenRectangle area) {
+    static void writeArea(FriendlyByteBuf buffer, ScreenRectangle area) {
         buffer.writeShort(area.left());
         buffer.writeShort(area.top());
         buffer.writeShort(area.width());

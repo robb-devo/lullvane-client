@@ -32,6 +32,14 @@ public final class LullvaneConfig {
     public boolean mountSprint = true;
     /** Turn the view from the saddle with a mount that rolls over. */
     public boolean mountRollView = true;
+    /** Tell a Lullvane server the version of this mod. */
+    public boolean modVersion = true;
+    /** Let the camera tremble when the server says that something heavy came down. */
+    public boolean cameraShake = true;
+    /** Slow the mouse down while looking through sights. */
+    public boolean aimMouse = true;
+    /** Load the network's resource pack while the title screen is open. */
+    public boolean preloadPack = true;
 
     private LullvaneConfig() {
     }

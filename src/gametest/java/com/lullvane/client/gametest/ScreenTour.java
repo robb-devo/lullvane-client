@@ -6,9 +6,14 @@ import com.lullvane.client.gui.loading.JoinScreens;
 import com.lullvane.client.gui.screen.LullvaneSettingsScreen;
 import com.lullvane.client.gui.screen.LullvaneTitleScreen;
 import com.lullvane.client.gui.screen.WelcomeScreen;
+import com.lullvane.client.network.AreaClickPayload;
+import com.lullvane.client.network.AreasPayload;
+import com.lullvane.client.network.EffectPayload;
 import com.lullvane.client.network.HotspotsPayload;
 import com.lullvane.client.network.KeyBindingsPayload;
+import com.lullvane.client.network.ModVersionPayload;
 import com.lullvane.client.network.SprintPayload;
+import com.lullvane.client.render.AimedWeapon;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -28,23 +33,30 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,6 +84,8 @@ public final class ScreenTour implements ClientModInitializer {
 
     private volatile KeyBindingsPayload receivedKeys;
     private volatile SprintPayload receivedSprint;
+    private volatile ModVersionPayload receivedVersion;
+    private volatile AreaClickPayload receivedClick;
     private volatile AssertionError failure;
 
     @Override
@@ -85,6 +99,8 @@ public final class ScreenTour implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> {
             ServerPlayNetworking.registerGlobalReceiver(KeyBindingsPayload.TYPE, (payload, context) -> receivedKeys = payload);
             ServerPlayNetworking.registerGlobalReceiver(SprintPayload.TYPE, (payload, context) -> receivedSprint = payload);
+            ServerPlayNetworking.registerGlobalReceiver(ModVersionPayload.TYPE, (payload, context) -> receivedVersion = payload);
+            ServerPlayNetworking.registerGlobalReceiver(AreaClickPayload.TYPE, (payload, context) -> receivedClick = payload);
         });
         Thread.ofPlatform().name("Screen tour").daemon().start(() -> {
             try {
@@ -107,6 +123,7 @@ public final class ScreenTour implements ClientModInitializer {
         joining(client);
         windowSizes(client);
         reloading(client);
+        preloadedPacks();
         world(client);
     }
 
@@ -156,6 +173,10 @@ public final class ScreenTour implements ClientModInitializer {
         client.click("lullvane.settings.menu");
         client.settle();
         client.picture("settings_menu");
+        client.run(minecraft -> minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, -4));
+        client.settle();
+        client.picture("settings_menu_below");
+        client.run(minecraft -> minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, 20));
 
         client.click("lullvane.settings.menu.title_screen");
         client.click("gui.done");
@@ -278,7 +299,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitForScreen(LullvaneTitleScreen.class);
     }
 
-    /** The parts that need a world: the profiles, the reported keys, the sprint key on a horse and the hotspots. */
+    /** The parts that need a world: the profiles, what the server hears, and what it can show. */
     private void world(TestClient client) throws InterruptedException {
         Map<String, String> shaders = shaderSettings();
         client.run(ScreenTour::createWorld);
@@ -296,8 +317,48 @@ public final class ScreenTour implements ClientModInitializer {
         check(receivedKeys != null, "The server did not get the keys");
         check(receivedKeys.keys().stream().anyMatch(key -> key.binding().equals("key.inventory") && key.key().equals("key.keyboard.e")),
             "The server got the wrong keys: " + receivedKeys);
+        check(receivedVersion != null && !receivedVersion.version().isEmpty(), "The server did not hear the mod's version");
+        cameraShake(client);
+        aiming(client);
         sprintKey(client);
         hotspot(client);
+        area(client);
+    }
+
+    private static void send(Minecraft minecraft, CustomPacketPayload payload) {
+        minecraft.getSingleplayerServer().execute(() ->
+            ServerPlayNetworking.send(minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), payload));
+    }
+
+    /** The camera rolls while it trembles, and is level again afterwards. An effect from the future does nothing. */
+    private static void cameraShake(TestClient client) throws InterruptedException {
+        client.run(minecraft -> send(minecraft, new EffectPayload("from_the_future", 1, 20)));
+        client.sleep(300);
+        check(client.ask(ScreenTour::cameraRoll) < 1.0E-4, "The camera trembles without a reason");
+        client.run(minecraft -> send(minecraft, new EffectPayload(EffectPayload.SHAKE, 1, 30)));
+        client.waitUntil("the camera to tremble", minecraft -> cameraRoll(minecraft) > 1.0E-3);
+        client.sleep(2500);
+        check(client.ask(ScreenTour::cameraRoll) < 1.0E-4, "The camera did not come to rest");
+    }
+
+    private static double cameraRoll(Minecraft minecraft) {
+        Quaternionf rotation = minecraft.gameRenderer.getMainCamera().rotation();
+        return Math.abs(rotation.transformUnit(new Vector3f(1, 0, 0)).y);
+    }
+
+    /** With sights at the eye the mouse is slower, and only then. */
+    private static void aiming(TestClient client) throws InterruptedException {
+        ItemStack weapon = new ItemStack(Items.STICK);
+        CompoundTag tags = new CompoundTag();
+        tags.putFloat("lullvane:zoom", 3);
+        CompoundTag data = new CompoundTag();
+        data.put("PublicBukkitValues", tags);
+        weapon.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        check(client.ask(AimedWeapon::mouseSpeed) == 1, "The mouse is slow without a weapon");
+        client.run(minecraft -> minecraft.player.setItemInHand(InteractionHand.MAIN_HAND, weapon));
+        check(client.ask(AimedWeapon::mouseSpeed) < 0.5, "The mouse is as fast as ever while aiming");
+        client.run(minecraft -> minecraft.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+        check(client.ask(AimedWeapon::mouseSpeed) == 1, "The mouse stays slow after aiming");
     }
 
     /** The sprint key on another key than usual: the server hears nothing of it on foot, and every press on a horse. */
@@ -354,6 +415,47 @@ public final class ScreenTour implements ClientModInitializer {
         client.clickHere();
         client.sleep(500);
         check(client.ask(minecraft -> minecraft.player.containerMenu.getCarried().is(Items.BELL)), "The click did not reach the slot");
+    }
+
+    /** An area without a slot: it lights up, says what it is, and the server hears of the click. */
+    private void area(TestClient client) throws InterruptedException {
+        client.run(minecraft -> minecraft.player.closeContainer());
+        client.sleep(500);
+        client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> {
+            ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+            player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> ChestMenu.threeRows(id, inventory, new SimpleContainer(27)),
+                Component.literal("Journal")));
+            ScreenRectangle place = new ScreenRectangle(-80, 35, 70, 18);
+            ServerPlayNetworking.send(player, new AreasPayload(player.containerMenu.containerId,
+                List.of(new AreasPayload.Area(7, place, place, 0x4CFFF4DC, 0xB4D9AE52, "\"Skills\""))));
+        }));
+        client.waitForScreen(ContainerScreen.class);
+        client.run(minecraft -> {
+            double scale = minecraft.getWindow().getGuiScale();
+            ContainerScreen screen = (ContainerScreen) minecraft.screen;
+            TestClient.moveMouse(minecraft, ((screen.width - 176) / 2 - 45) * scale, ((screen.height - 166) / 2 + 44) * scale);
+        });
+        client.settle();
+        client.picture("area");
+        client.clickHere();
+        client.sleep(500);
+        int menu = client.ask(minecraft -> minecraft.player.containerMenu.containerId);
+        check(new AreaClickPayload(menu, 7, GLFW.GLFW_MOUSE_BUTTON_LEFT, false).equals(receivedClick), "The server heard " + receivedClick);
+    }
+
+    /** What the title screen has loaded from the real network. Only a note in the log: it may be offline. */
+    private static void preloadedPacks() {
+        Path cache = FabricLoader.getInstance().getGameDir().resolve("downloads");
+        if (!Files.isDirectory(cache)) {
+            return;
+        }
+        try (Stream<Path> files = Files.walk(cache)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                LOGGER.info("Loaded ahead: {} ({} bytes)", cache.relativize(file), Files.size(file));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static void createWorld(Minecraft minecraft) {
