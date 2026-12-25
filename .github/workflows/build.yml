@@ -20,6 +20,8 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew build
+      - name: Show the checksum
+        run: echo "::notice title=SHA-256::$(cd build/libs && sha256sum *.jar | grep -v sources)"
       - uses: actions/upload-artifact@v7
         with:
           name: lullvane-client
