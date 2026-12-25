@@ -29,7 +29,7 @@ public record HotspotsPayload(List<Hotspot> hotspots) implements CustomPacketPay
         if (buffer.readByte() == VERSION) {
             int count = buffer.readUnsignedByte();
             for (int i = 0; i < count; i++) {
-                hotspots.add(new Hotspot(buffer.readShort(), readArea(buffer), readArea(buffer)));
+                hotspots.add(new Hotspot(buffer.readShort(), RectangleCodec.read(buffer), RectangleCodec.read(buffer)));
                 buffer.skipBytes(SPARE_SHORTS * Short.BYTES);
             }
         } else {
@@ -44,21 +44,10 @@ public record HotspotsPayload(List<Hotspot> hotspots) implements CustomPacketPay
         buffer.writeByte(hotspots.size());
         for (Hotspot hotspot : hotspots) {
             buffer.writeShort(hotspot.slot());
-            writeArea(buffer, hotspot.area());
-            writeArea(buffer, hotspot.glow());
+            RectangleCodec.write(buffer, hotspot.area());
+            RectangleCodec.write(buffer, hotspot.glow());
             buffer.writeZero(SPARE_SHORTS * Short.BYTES);
         }
-    }
-
-    static ScreenRectangle readArea(FriendlyByteBuf buffer) {
-        return new ScreenRectangle(buffer.readShort(), buffer.readShort(), buffer.readShort(), buffer.readShort());
-    }
-
-    static void writeArea(FriendlyByteBuf buffer, ScreenRectangle area) {
-        buffer.writeShort(area.left());
-        buffer.writeShort(area.top());
-        buffer.writeShort(area.width());
-        buffer.writeShort(area.height());
     }
 
     @Override

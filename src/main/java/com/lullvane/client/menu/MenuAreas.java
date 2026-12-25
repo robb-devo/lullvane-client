@@ -1,15 +1,16 @@
-package com.lullvane.client.network;
+package com.lullvane.client.menu;
 
 import com.google.gson.JsonParseException;
 import com.lullvane.client.LullvaneClient;
+import com.lullvane.client.network.AreaClickPayload;
+import com.lullvane.client.network.AreasPayload;
+import com.lullvane.client.network.HotspotsPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.HolderLookup;
@@ -33,18 +34,12 @@ public final class MenuAreas {
     private static final long PENDING_MILLIS = 1000;
     private static final int NO_CONTAINER = -1;
     private static final int NO_BUTTON = -1;
-    private static final int HOTSPOT_FILL = 0x4CFFF4DC;
-    private static final int HOTSPOT_EDGE = 0xB4D9AE52;
-    /** Above the items and their counts, below tooltips and the item on the mouse. */
-    private static final int GLOW_Z = 450;
-    /** Lifts a tooltip of our own above the glow. */
-    private static final int TOOLTIP_Z = 100;
 
-    private static List<Spot> hotspots = List.of();
+    private static List<MenuSpot> hotspots = List.of();
     private static int hotspotContainer = NO_CONTAINER;
     private static long pendingUntil;
 
-    private static List<Spot> areas = List.of();
+    private static List<MenuSpot> areas = List.of();
     private static int areaContainer = NO_CONTAINER;
 
     /** The button of a click that was ours, so its release is too. */
@@ -69,7 +64,8 @@ public final class MenuAreas {
 
     private static void receive(HotspotsPayload payload, Minecraft minecraft) {
         hotspots = payload.hotspots().stream()
-            .map(hotspot -> new Spot(true, hotspot.slot(), hotspot.area(), hotspot.glow(), HOTSPOT_FILL, HOTSPOT_EDGE, null)).toList();
+            .map(hotspot -> MenuSpot.onSlot(hotspot.slot(), hotspot.area(), hotspot.glow()))
+            .toList();
         if (minecraft.screen instanceof AbstractContainerScreen<?> menu) {
             hotspotContainer = menu.getMenu().containerId;
         } else {
@@ -80,7 +76,8 @@ public final class MenuAreas {
 
     private static void receive(AreasPayload payload, HolderLookup.Provider registries) {
         areas = payload.areas().stream()
-            .map(area -> new Spot(false, area.id(), area.area(), area.glow(), area.fill(), area.edge(), tooltip(area.tooltip(), registries)))
+            .map(area -> new MenuSpot(false, area.id(), area.area(), area.glow(), area.fill(), area.edge(),
+                tooltip(area.tooltip(), registries)))
             .toList();
         areaContainer = payload.containerId();
     }
@@ -114,9 +111,9 @@ public final class MenuAreas {
         }
         pressed = NO_BUTTON;
         ScreenEvents.afterRender(menu).register((screen, graphics, mouseX, mouseY, partialTick) -> {
-            Spot spot = find(menu, mouseX, mouseY);
+            MenuSpot spot = find(menu, mouseX, mouseY);
             if (spot != null) {
-                render(graphics, menu, spot, mouseX, mouseY);
+                spot.render(graphics, menu, mouseX, mouseY);
             }
         });
         ScreenMouseEvents.allowMouseClick(menu).register((screen, mouseX, mouseY, button) -> !click(menu, mouseX, mouseY, button));
@@ -124,19 +121,19 @@ public final class MenuAreas {
     }
 
     @Nullable
-    private static Spot find(AbstractContainerScreen<?> menu, double mouseX, double mouseY) {
+    private static MenuSpot find(AbstractContainerScreen<?> menu, double mouseX, double mouseY) {
         int id = menu.getMenu().containerId;
         int x = (int) Math.floor(mouseX) - menu.leftPos;
         int y = (int) Math.floor(mouseY) - menu.topPos;
         if (id == areaContainer) {
-            for (Spot area : areas) {
+            for (MenuSpot area : areas) {
                 if (area.area().containsPoint(x, y)) {
                     return area;
                 }
             }
         }
         if (id == hotspotContainer) {
-            for (Spot hotspot : hotspots) {
+            for (MenuSpot hotspot : hotspots) {
                 if (hotspot.area().containsPoint(x, y) && hotspot.id() >= 0 && hotspot.id() < menu.getMenu().slots.size()) {
                     return hotspot;
                 }
@@ -146,7 +143,7 @@ public final class MenuAreas {
     }
 
     private static boolean click(AbstractContainerScreen<?> menu, double mouseX, double mouseY, int button) {
-        Spot spot = button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? find(menu, mouseX, mouseY) : null;
+        MenuSpot spot = button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? find(menu, mouseX, mouseY) : null;
         if (spot == null || spot.isSlot() && button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return false;
         }
@@ -167,29 +164,5 @@ public final class MenuAreas {
             pressed = NO_BUTTON;
         }
         return ours;
-    }
-
-    private static void render(GuiGraphics graphics, AbstractContainerScreen<?> menu, Spot spot, int mouseX, int mouseY) {
-        int left = menu.leftPos + spot.glow().left();
-        int top = menu.topPos + spot.glow().top();
-        int right = left + spot.glow().width();
-        int bottom = top + spot.glow().height();
-        graphics.fill(left, top, right, bottom, GLOW_Z, spot.fill());
-        graphics.fill(left, top, right, top + 1, GLOW_Z, spot.edge());
-        graphics.fill(left, bottom - 1, right, bottom, GLOW_Z, spot.edge());
-        if (spot.tooltip() != null && menu.getMenu().getCarried().isEmpty()) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, TOOLTIP_Z);
-            graphics.renderTooltip(Minecraft.getInstance().font, spot.tooltip(), mouseX, mouseY);
-            graphics.pose().popPose();
-        }
-    }
-
-    /**
-     * @param isSlot whether a click on it is one on a slot
-     * @param id     the slot, or the server's number for the area
-     */
-    private record Spot(boolean isSlot, int id, ScreenRectangle area, ScreenRectangle glow, int fill, int edge,
-                        @Nullable Component tooltip) {
     }
 }

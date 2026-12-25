@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -26,6 +27,7 @@ public final class KeyBindingReporter {
     private static final int TICKS_BETWEEN_CHECKS = 20;
 
     /** What the current server already knows. */
+    @Nullable
     private static KeyBindingsPayload sent;
 
     private KeyBindingReporter() {

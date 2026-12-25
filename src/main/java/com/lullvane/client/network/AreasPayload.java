@@ -69,14 +69,14 @@ public record AreasPayload(int containerId, List<Area> areas) implements CustomP
      */
     public record Area(int id, ScreenRectangle area, ScreenRectangle glow, int fill, int edge, String tooltip) {
         private static Area read(FriendlyByteBuf buffer) {
-            return new Area(buffer.readVarInt(), HotspotsPayload.readArea(buffer), HotspotsPayload.readArea(buffer),
+            return new Area(buffer.readVarInt(), RectangleCodec.read(buffer), RectangleCodec.read(buffer),
                 buffer.readInt(), buffer.readInt(), buffer.readUtf());
         }
 
         private void write(FriendlyByteBuf buffer) {
             buffer.writeVarInt(id);
-            HotspotsPayload.writeArea(buffer, area);
-            HotspotsPayload.writeArea(buffer, glow);
+            RectangleCodec.write(buffer, area);
+            RectangleCodec.write(buffer, glow);
             buffer.writeInt(fill);
             buffer.writeInt(edge);
             buffer.writeUtf(tooltip);

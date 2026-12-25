@@ -16,16 +16,21 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class WornParts {
     private static final String WORN = "lullvane:worn";
+    /** Minecraft's own numbers for a player on an animal, from {@code LivingEntityRenderer}. */
+    private static final float MAX_HEAD_TURN = 85.0F;
+    private static final float FREE_HEAD_TURN = 50.0F;
+    private static final float BODY_SHARE = 0.2F;
 
     private WornParts() {
     }
 
     /** Who wears the parts on this stand. */
-    public static @Nullable AbstractClientPlayer wearer(ArmorStand stand) {
+    @Nullable
+    public static AbstractClientPlayer wearer(ArmorStand stand) {
         if (!stand.isMarker() || !(stand.getVehicle() instanceof AbstractClientPlayer player)) {
             return null;
         }
-        return PluginTags.of(stand.getItemBySlot(EquipmentSlot.HEAD)).contains(WORN) ? player : null;
+        return PluginTags.has(stand.getItemBySlot(EquipmentSlot.HEAD), WORN) ? player : null;
     }
 
     /** The way Minecraft turns this player's body in the frame it draws. */
@@ -40,8 +45,8 @@ public final class WornParts {
 
     /** A rider looks along with the mount and turns a little further when the head looks far aside. */
     static float ridingBodyYaw(float mount, float head) {
-        float aside = Mth.clamp(Mth.wrapDegrees(head - mount), -85.0F, 85.0F);
-        return head - aside + (aside * aside > 2500.0F ? aside * 0.2F : 0.0F);
+        float aside = Mth.clamp(Mth.wrapDegrees(head - mount), -MAX_HEAD_TURN, MAX_HEAD_TURN);
+        return head - aside + (Math.abs(aside) > FREE_HEAD_TURN ? aside * BODY_SHARE : 0.0F);
     }
 
     /** Takes the parts along when their wearer leans or rolls with a saddle. The pose has its origin at the stand's feet. */

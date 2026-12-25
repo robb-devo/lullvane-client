@@ -75,26 +75,29 @@ and forgets them when you leave. It uses the version only to tell you about a ne
 [`KeyBindingReporter`](src/main/java/com/lullvane/client/network/KeyBindingReporter.java),
 [`SprintReporter`](src/main/java/com/lullvane/client/network/SprintReporter.java),
 [`ModVersionReporter`](src/main/java/com/lullvane/client/network/ModVersionReporter.java) and
-[`ServerStatusMonitor`](src/main/java/com/lullvane/client/server/ServerStatusMonitor.java). There are no analytics.
+[`ServerStatusMonitor`](src/main/java/com/lullvane/client/server/ServerStatusMonitor.java). There are no analytics. Every
+message is described byte for byte in [PROTOCOL.md](docs/PROTOCOL.md).
 
 ## What it downloads
 
 Only the resource packs that `play.lullvane.com` sends to every player who joins. While the title screen is open, the mod
 asks once in a while whether they have changed, and puts new ones into Minecraft's own cache
 ([`PackPreloader`](src/main/java/com/lullvane/client/server/PackPreloader.java)). The switch is *Load the resource pack ahead*.
-Without it they come when you join, as with any server. The mod never downloads code and never updates itself.
+Without it they come when you join, as with any server. The packs come over plain HTTP, from the address
+the server gives to every player, and Minecraft checks them against the server's hash before it uses them. The mod never downloads code and never updates itself.
 
 ## Check it yourself
 
-If you build version 2.0.4 yourself, as below, you should get the very same jar as the download, byte for byte. Its SHA-256 is
+The source of the released version is the branch [`release/2.0.4`](https://github.com/robb-devo/lullvane-client/tree/release/2.0.4). If you build it
+as below, you should get the very same jar as the download, byte for byte. Its SHA-256 is
 
 ```
 6fc6dcf07600e5adba3e2e020380c4b2ba8bf4c13f771ac9f25c335e28350416
 ```
 
 GitHub also builds every push in the open: the jar is under *Artifacts* in each run of
-[Build](https://github.com/robb-devo/lullvane-client/actions/workflows/build.yml). The pack is in [`pack`](pack): this mod, a few settings and a list of
-other people's mods, which your launcher loads from Modrinth.
+[Build](https://github.com/robb-devo/lullvane-client/actions/workflows/build.yml). The pack is in [`pack`](pack): this mod, a few settings and
+a list of other people's mods, which your launcher loads from Modrinth.
 
 ## Build
 
@@ -113,14 +116,15 @@ saves pictures in `build/gametest/screenshots`. It ends by itself after a few mi
 | `gui` | Drawing in real pixels, so the menus look the same at every GUI scale |
 | `gui.screen`, `gui.widget` | Title screen, welcome screen, settings and what they are made of |
 | `gui.loading` | Start-up, joining and the tips |
-| `network` | The messages between mod and server |
+| `network` | The messages between mod and server, written down in [PROTOCOL.md](docs/PROTOCOL.md) |
+| `menu` | Clickable places the server names beside its menus |
 | `server` | Address, joining, status request, loading the resource pack ahead |
 | `graphics` | Graphics profiles, and which one suits the graphics card |
 | `render` | Riders, worn armour parts, camera shake, aiming and the shine of armour under a shader pack |
 | `mixin` | The places where Fabric API has no event for what we need |
 
 Bugs and ideas are welcome in the [issues](https://github.com/robb-devo/lullvane-client/issues) or on
-[Discord](https://discord.gg/7BWHJaZChb).
+[Discord](https://discord.gg/7BWHJaZChb). [CONTRIBUTING.md](CONTRIBUTING.md) says what a change has to respect.
 
 ## How it was made
 

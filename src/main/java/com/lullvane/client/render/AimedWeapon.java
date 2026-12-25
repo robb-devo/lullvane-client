@@ -29,7 +29,7 @@ public final class AimedWeapon {
         ItemStack item = minecraft.player.getMainHandItem();
         if (item != lastItem) {
             lastItem = item;
-            lastZoom = PluginTags.of(item).getFloat(ZOOM);
+            lastZoom = PluginTags.number(item, ZOOM);
         }
         return mouseSpeed(lastZoom, minecraft.options.fovEffectScale().get().floatValue());
     }

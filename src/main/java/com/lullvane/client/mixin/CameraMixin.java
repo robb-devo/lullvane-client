@@ -22,6 +22,9 @@ abstract class CameraMixin {
     @Shadow
     private float partialTickTime;
 
+    @Shadow
+    protected abstract void move(float forwards, float up, float left);
+
     @ModifyArg(method = "setRotation", index = 2,
         at = @At(value = "INVOKE", target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;", remap = false))
     private float lullvane$rollView(float roll) {
@@ -31,9 +34,6 @@ abstract class CameraMixin {
         }
         return shaken + RiddenSaddle.viewRoll(entity, partialTickTime);
     }
-
-    @Shadow
-    protected abstract void move(float forwards, float up, float left);
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void lullvane$shake(CallbackInfo callback) {

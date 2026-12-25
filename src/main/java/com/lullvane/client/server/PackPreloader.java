@@ -38,6 +38,9 @@ import java.util.stream.Stream;
  * server still says which packs it wants, and Minecraft checks every file against the hash that comes with that.
  */
 public final class PackPreloader {
+    /**
+     * Plain HTTP, because this is the very address the server gives to Minecraft, and Minecraft files its packs by address.
+     */
     private static final URI FOLDER = URI.create("http://" + LullvaneServer.ADDRESS + ":8088/");
     private static final URI MAIN = FOLDER.resolve("Aetherion_texturepack.zip");
     private static final URI SOUNDS = FOLDER.resolve("Aetherion_sounds.properties");

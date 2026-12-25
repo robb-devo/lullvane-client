@@ -2,10 +2,8 @@ package com.lullvane.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
@@ -17,8 +15,6 @@ import org.joml.Vector3f;
  * item, and whoever sits on the same vehicle is drawn the way that display moves and turns.
  */
 public final class RiddenSaddle {
-    /** Where a server puts a plugin's tags on an item. */
-    private static final String PLUGIN_TAGS = "PublicBukkitValues";
     private static final String SADDLE = "lullvane:saddle";
 
     private RiddenSaddle() {
@@ -64,7 +60,8 @@ public final class RiddenSaddle {
         return rotation.getEulerAnglesYXZ(new Vector3f());
     }
 
-    private static @Nullable Display.ItemDisplay under(Entity rider) {
+    @Nullable
+    private static Display.ItemDisplay under(Entity rider) {
         Entity vehicle = rider.getVehicle();
         if (vehicle != null) {
             for (Entity passenger : vehicle.getPassengers()) {
@@ -78,11 +75,11 @@ public final class RiddenSaddle {
 
     private static boolean isSaddle(Display.ItemDisplay display) {
         Display.ItemDisplay.ItemRenderState state = display.itemRenderState();
-        CustomData data = state == null ? null : state.itemStack().get(DataComponents.CUSTOM_DATA);
-        return data != null && data.contains(PLUGIN_TAGS) && data.copyTag().getCompound(PLUGIN_TAGS).contains(SADDLE);
+        return state != null && PluginTags.has(state.itemStack(), SADDLE);
     }
 
-    private static @Nullable Transformation transformation(Display display, float partialTick) {
+    @Nullable
+    private static Transformation transformation(Display display, float partialTick) {
         Display.RenderState state = display.renderState();
         return state == null ? null : state.transformation().get(display.calculateInterpolationProgress(partialTick));
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+Nothing changes in the game. Riders and worn armour parts cost less to draw, because their items are no longer copied in every frame. The
+messages between mod and server are written down in [PROTOCOL.md](docs/PROTOCOL.md).
+
 ## 2.0.4
 
 - Shoulder plates, wings and spikes of Lullvane's armour sit exactly on the body, and lean and roll with it in the

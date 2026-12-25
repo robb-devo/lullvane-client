@@ -14,8 +14,8 @@ public record ModVersionPayload(String version) implements CustomPacketPayload {
     public static final StreamCodec<FriendlyByteBuf, ModVersionPayload> CODEC =
         StreamCodec.ofMember(ModVersionPayload::write, ModVersionPayload::read);
 
+    static final int MAX_LENGTH = 32;
     private static final int VERSION = 1;
-    private static final int MAX_LENGTH = 32;
 
     private static ModVersionPayload read(FriendlyByteBuf buffer) {
         buffer.readByte();

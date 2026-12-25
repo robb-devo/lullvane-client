@@ -1,8 +1,8 @@
 package com.lullvane.client;
 
 import com.lullvane.client.gui.loading.JoinScreens;
+import com.lullvane.client.menu.MenuAreas;
 import com.lullvane.client.network.KeyBindingReporter;
-import com.lullvane.client.network.MenuAreas;
 import com.lullvane.client.network.ModVersionReporter;
 import com.lullvane.client.network.SprintReporter;
 import com.lullvane.client.render.CameraShake;
