@@ -5,10 +5,10 @@ it can be played with plain Minecraft: join `play.lullvane.com` and you miss no 
 adds comfort and polish that a server cannot give a plain client. It is open source under the [MIT licence](LICENSE), down
 to the last line, so anyone can read it, check it and build it.
 
-**Get the pack:** download [Lullvane-Pack.mrpack](https://github.com/robb-devo/lullvane-client/raw/download/Lullvane-Pack.mrpack)
+**Get the pack:** download [Lullvane-Pack.mrpack](https://github.com/robb-devo/lullvane-client/releases/latest/download/Lullvane-Pack.mrpack)
 and open it with the [Modrinth App](https://modrinth.com/app). That is all: the mod is already inside.
 
-**Update:** put [lullvane-client-2.0.4.jar](https://github.com/robb-devo/lullvane-client/raw/download/lullvane-client-2.0.4.jar)
+**Update:** put [lullvane-client-2.0.4.jar](https://github.com/robb-devo/lullvane-client/releases/download/v2.0.4/lullvane-client-2.0.4.jar)
 into the `mods` folder of your profile and delete the older one there. Your settings stay as they are.
 
 ## In short
@@ -88,16 +88,15 @@ the server gives to every player, and Minecraft checks them against the server's
 
 ## Check it yourself
 
-The source of the released version is the branch [`release/2.0.4`](https://github.com/robb-devo/lullvane-client/tree/release/2.0.4). If you build it
-as below, you should get the very same jar as the download, byte for byte. Its SHA-256 is
+GitHub builds the files of a [release](https://github.com/robb-devo/lullvane-client/releases) from its source, in the open ([release.yml](.github/workflows/release.yml)). Nobody uploads
+them by hand. Each release lists the SHA-256 of its files, and GitHub signs where they came from:
 
 ```
-6fc6dcf07600e5adba3e2e020380c4b2ba8bf4c13f771ac9f25c335e28350416
+gh attestation verify lullvane-client-2.0.4.jar --repo robb-devo/lullvane-client
 ```
 
-GitHub also builds every push in the open: the jar is under *Artifacts* in each run of
-[Build](https://github.com/robb-devo/lullvane-client/actions/workflows/build.yml). The pack is in [`pack`](pack): this mod, a few settings and
-a list of other people's mods, which your launcher loads from Modrinth.
+If you build the tag [`v2.0.4`](https://github.com/robb-devo/lullvane-client/tree/v2.0.4) as below, you should get the very same jar, byte for byte. The pack is
+in [`pack`](pack): this mod, a few settings and a list of other people's mods, which your launcher loads from Modrinth.
 
 ## Build
 
