@@ -19,7 +19,7 @@ Types are Minecraft's: numbers are big endian, `varint` as in its protocol, `str
 
 | Channel | After the version byte | When | Since |
 |---|---|---|---|
-| `lullvane:keys` | varint count (at most 64), then for each key: string binding (64), string key (64), string label (48) | After joining and when a binding changes | 1.1.0 |
+| `lullvane:keys` | varint count (at most 64), then for each key: string binding (64), string key (64), string label (48) | After joining and when a binding changes | 2.0.0 |
 | `lullvane:sprint` | boolean pressed | Once after joining, then when the sprint key changes on a mount | 2.0.2 |
 | `lullvane:hello` | string version of the mod (32) | Once after joining | 2.0.4 |
 | `lullvane:area_click` | varint container id, varint area id, byte mouse button (0 left, 1 right), boolean Shift | On a click on an area the server has named | 2.0.4 |
@@ -30,7 +30,7 @@ The first three have a switch in the mod's settings. A server must treat all fou
 
 | Channel | After the version byte | Since |
 |---|---|---|
-| `lullvane:hotspots` | byte count, then for each hotspot: short slot, rectangle that takes the mouse, rectangle that lights up, two spare shorts | 1.1.0 |
+| `lullvane:hotspots` | byte count, then for each hotspot: short slot, rectangle that takes the mouse, rectangle that lights up, two spare shorts | 2.0.0 |
 | `lullvane:areas` | varint container id, varint count (at most 256), then for each area: varint length in bytes, and in it varint id, rectangle that takes the mouse, rectangle that lights up, int fill and int edge (ARGB, 0 for none), string tooltip (a text component as JSON, or empty) | 2.0.4 |
 | `lullvane:effect` | string name, float strength from 0 to 1, varint ticks. The only name so far is `shake` | 2.0.4 |
 
