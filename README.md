@@ -1,15 +1,24 @@
 # Lullvane Client
 
-**Get the pack:** download [Lullvane-Pack.mrpack](https://github.com/robb-devo/lullvane-client/raw/download/Lullvane-Pack.mrpack)
+**This mod is purely optional.** [Lullvane](https://lullvane.com) is a Minecraft MMO network for Java Edition 1.21.1, and all of
+it can be played with plain Minecraft: join `play.lullvane.com` and you miss no place, no item and no fight. The mod only
+adds comfort and polish that a server cannot give a plain client. It is open source under the [MIT licence](LICENSE), down
+to the last line, so anyone can read it, check it and build it.
+
+**Get the pack:** download [Lullvane-Pack.mrpack](https://github.com/robb-devo/lullvane-client/releases/latest/download/Lullvane-Pack.mrpack)
 and open it with the [Modrinth App](https://modrinth.com/app). That is all: the mod is already inside.
 
-**Update:** put [lullvane-client-2.0.4.jar](https://github.com/robb-devo/lullvane-client/raw/download/lullvane-client-2.0.4.jar)
+**Update:** put [lullvane-client-2.0.4.jar](https://github.com/robb-devo/lullvane-client/releases/latest/download/lullvane-client-2.0.4.jar)
 into the `mods` folder of your profile and delete the older one there. Your settings stay as they are.
 
-The client mod for [Lullvane](https://lullvane.com), a Minecraft MMO network for Java Edition 1.21.1. It puts our hub
-behind the title screen, takes you to the server with one click and shows photos from the world while you wait.
+## In short
 
-You don't need it to play: the server takes every plain 1.21.1 client at `play.lullvane.com`.
+| It does | It does not |
+|---|---|
+| Show our menus, loading screens and settings | Unlock anything, or make you stronger or faster than others |
+| Make the journal, mounts, armour and aiming feel smoother | Send your account, your chat, your files or your list of mods |
+| Send [four small things](#what-it-sends), each with a switch | Contain analytics, ads or trackers |
+| Load the server's resource pack a little earlier, with a switch | Download code or update itself |
 
 ![Title screen](docs/title.jpg)
 
@@ -55,6 +64,9 @@ Four things, and each has a switch under *Lullvane Settings > Menu & language*:
 | Whether you hold the sprint key | Once after joining, then when it changes while you ride | Servers that listen on the channel `lullvane:sprint` | Sprint key on mounts |
 | The version of this mod | Once after joining | Servers that listen on the channel `lullvane:hello` | Version of this mod |
 
+Fabric itself tells every server which channels your mods listen on, so a server can see that this mod is there even with all
+four switched off.
+
 When you click a bookmark or another button that the server has put beside one of its menus, it hears of that click, as it does
 of every click in a menu.
 
@@ -71,6 +83,18 @@ Only the resource packs that `play.lullvane.com` sends to every player who joins
 asks once in a while whether they have changed, and puts new ones into Minecraft's own cache
 ([`PackPreloader`](src/main/java/com/lullvane/client/server/PackPreloader.java)). The switch is *Load the resource pack ahead*.
 Without it they come when you join, as with any server. The mod never downloads code and never updates itself.
+
+## Check it yourself
+
+GitHub builds the files of every [release](https://github.com/robb-devo/lullvane-client/releases/latest) from this source ([release.yml](.github/workflows/release.yml)).
+Nobody uploads them by hand. Each release lists the SHA-256 of its files, and GitHub signs where they came from:
+
+```
+gh attestation verify lullvane-client-2.0.4.jar --repo robb-devo/lullvane-client
+```
+
+If you build the same version yourself, as below, you should get the very same jar, byte for byte. The pack is in [`pack`](pack): this mod, a
+few settings and a list of other people's mods, which your launcher loads from Modrinth.
 
 ## Build
 

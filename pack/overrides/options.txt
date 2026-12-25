@@ -1,0 +1,4 @@
+version:3955
+onboardAccessibility:false
+narrator:0
+guiScale:2
