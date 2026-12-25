@@ -173,10 +173,10 @@ public final class ScreenTour implements ClientModInitializer {
         client.click("lullvane.settings.menu");
         client.settle();
         client.picture("settings_menu");
-        client.run(minecraft -> minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, -4));
+        client.scroll(-4);
         client.settle();
         client.picture("settings_menu_below");
-        client.run(minecraft -> minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, 20));
+        client.scroll(20);
 
         client.click("lullvane.settings.menu.title_screen");
         client.click("gui.done");

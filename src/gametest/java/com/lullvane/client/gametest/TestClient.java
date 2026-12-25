@@ -76,6 +76,12 @@ final class TestClient {
             message -> ScreenTour.LOGGER.info("{}", message.getString())));
     }
 
+    /** Turns the wheel in the middle of the window, in the GUI units the game reports the mouse in. */
+    void scroll(int notches) {
+        run(client -> client.screen.mouseScrolled(client.getWindow().getGuiScaledWidth() / 2.0,
+            client.getWindow().getGuiScaledHeight() / 2.0, 0, notches));
+    }
+
     /** Moves the mouse onto the widget with this text. */
     void hover(String key) throws InterruptedException {
         run(client -> {
