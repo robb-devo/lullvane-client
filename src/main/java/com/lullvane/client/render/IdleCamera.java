@@ -43,8 +43,8 @@ public final class IdleCamera {
     /** Kept between the camera and a wall. */
     private static final double AIR = 0.3;
     private static final double CORNER = 0.12;
-    /** Blocks a second at which the camera takes back room that a wall had taken. */
-    private static final double RECOVER = 1.5;
+    /** Blocks a second at which the camera goes nearer when something comes into the way, and back again. */
+    private static final double DODGE = 1.5;
     /** From farther round than this the way back would be a blur: the view changes at once. */
     private static final double LONGEST_TURN_BACK = 90;
     private static final double MOVED = 0.05;
@@ -184,11 +184,11 @@ public final class IdleCamera {
         }
         Vec3 eyes = player.getEyePosition(partialTick);
         Place own = new Place(yaw, pitch, detached ? position.distanceTo(eyes) : 0, 0);
-        long now = Util.getNanos();
         if (state == State.STARTING && !findPath(eyes, own)) {
             stop();
             return null;
         }
+        long now = Util.getNanos();
         double seconds = (now - since) / NANOS;
         if (state == State.BACK) {
             double part = 1 - Math.pow(1 - Math.min(1, seconds / WAY_BACK), 3);
@@ -200,8 +200,9 @@ public final class IdleCamera {
         }
         Place place = place(seconds);
         // Whatever has come into the way since the room was measured
-        double wall = freeDistance(eyes.add(0, place.lift, 0), place.yaw, place.pitch, place.distance);
-        free = Math.min(wall, free + RECOVER * (now - lastFrame) / NANOS);
+        double wall = freeDistance(eyes.add(0, place.lift, 0), place.yaw, place.pitch, Math.max(OrbitPath.FAR, from.distance));
+        double step = DODGE * (now - lastFrame) / NANOS;
+        free = Math.min(Math.clamp(wall, free - step, free + step), wall + AIR / 2);
         lastFrame = now;
         last = new Place(place.yaw, place.pitch, Math.min(place.distance, free), place.lift);
         return show(last, eyes, detached);
@@ -236,7 +237,7 @@ public final class IdleCamera {
                 lift = own.distance > HEAD ? 0 : freeDistance(eyes, 0, 90, LIFT);
                 from = own;
                 last = own;
-                free = OrbitPath.FAR;
+                free = Math.max(OrbitPath.FAR, own.distance);
                 since = Util.getNanos();
                 lastFrame = since;
                 state = State.ROUND;
@@ -252,7 +253,7 @@ public final class IdleCamera {
         double nearest = most;
         for (int i = 0; i < 8; i++) {
             Vec3 corner = point.add((i & 1) == 0 ? CORNER : -CORNER, (i & 2) == 0 ? CORNER : -CORNER, (i & 4) == 0 ? CORNER : -CORNER);
-            HitResult hit = player.level().clip(new ClipContext(corner, corner.add(back), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            HitResult hit = player.level().clip(new ClipContext(corner, corner.add(back), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
             if (hit.getType() != HitResult.Type.MISS) {
                 nearest = Math.min(nearest, hit.getLocation().distanceTo(corner) - AIR);
             }
