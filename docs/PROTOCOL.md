@@ -23,8 +23,9 @@ Types are Minecraft's: numbers are big endian, `varint` as in its protocol, `str
 | `lullvane:sprint` | boolean pressed | Once after joining, then when the sprint key changes on a mount | 2.0.2 |
 | `lullvane:hello` | string version of the mod (32) | Once after joining | 2.0.4 |
 | `lullvane:area_click` | varint container id, varint area id, byte mouse button (0 left, 1 right), boolean Shift | On a click on an area the server has named | 2.0.4 |
+| `lullvane:idle` | boolean, always false: the camera is back in the player's eyes | When the player or the game ended what `lullvane:idle` began | unreleased |
 
-The first three have a switch in the mod's settings. A server must treat all four like any other word of a client: as a claim.
+The first three have a switch in the mod's settings. A server must treat all five like any other word of a client: as a claim.
 
 ## From the server to the mod
 
@@ -33,6 +34,7 @@ The first three have a switch in the mod's settings. A server must treat all fou
 | `lullvane:hotspots` | byte count, then for each hotspot: short slot, rectangle that takes the mouse, rectangle that lights up, two spare shorts | 2.0.0 |
 | `lullvane:areas` | varint container id, varint count (at most 256), then for each area: varint length in bytes, and in it varint id, rectangle that takes the mouse, rectangle that lights up, int fill and int edge (ARGB, 0 for none), string tooltip (a text component as JSON, or empty) | 2.0.4 |
 | `lullvane:effect` | string name, float strength from 0 to 1, varint ticks. The only name so far is `shake` | 2.0.4 |
+| `lullvane:idle` | boolean: the camera may go round the player, who stands still, or has to come back at once | unreleased |
 
 A **hotspot** stands for a slot: a left click on it is a click on that slot. It belongs to the menu that is open when it arrives, or to
 the next one within a second. An **area** names its menu, and the server decides what a click does.

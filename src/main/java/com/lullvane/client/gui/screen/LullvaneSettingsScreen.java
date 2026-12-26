@@ -237,6 +237,7 @@ public final class LullvaneSettingsScreen extends PixelScreen {
         y = addSwitch(content, x, y, width, "mount_sprint", () -> config.mountSprint, value -> config.mountSprint = value);
         y = addSwitch(content, x, y, width, "mount_roll_view", () -> config.mountRollView, value -> config.mountRollView = value);
         y = addSwitch(content, x, y, width, "camera_shake", () -> config.cameraShake, value -> config.cameraShake = value);
+        y = addSwitch(content, x, y, width, "idle_camera", () -> config.idleCamera, value -> config.idleCamera = value);
         y = addSwitch(content, x, y, width, "aim_mouse", () -> config.aimMouse, value -> config.aimMouse = value);
         y = addSwitch(content, x, y, width, "mod_version", () -> config.modVersion, value -> config.modVersion = value);
         y = addSwitch(content, x, y, width, "preload_pack", () -> config.preloadPack, value -> config.preloadPack = value);

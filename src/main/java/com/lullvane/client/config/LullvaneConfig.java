@@ -36,6 +36,8 @@ public final class LullvaneConfig {
     public boolean modVersion = true;
     /** Let the camera tremble when the server says that something heavy came down. */
     public boolean cameraShake = true;
+    /** Let the camera go round the player while they stand still and the server says that nothing is happening. */
+    public boolean idleCamera = true;
     /** Slow the mouse down while looking through sights. */
     public boolean aimMouse = true;
     /** Load the network's resource pack while the title screen is open. */

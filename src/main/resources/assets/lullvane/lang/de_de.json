@@ -51,6 +51,8 @@
   "lullvane.settings.menu.mount_roll_view.description": "Fliegt dein Reittier eine Rolle, kippt in der Ich-Ansicht das Bild mit.",
   "lullvane.settings.menu.camera_shake": "Kamerawackeln",
   "lullvane.settings.menu.camera_shake.description": "Ein kurzes Zittern, wenn in deiner Nähe etwas Schweres aufschlägt.",
+  "lullvane.settings.menu.idle_camera": "Kamera kreist im Stillstand",
+  "lullvane.settings.menu.idle_camera.description": "Stehst du eine Weile still, fährt die Kamera langsam um dich herum, bis du dich bewegst.",
   "lullvane.settings.menu.aim_mouse": "Ruhigere Maus beim Zielen",
   "lullvane.settings.menu.aim_mouse.description": "Macht die Maus langsamer, solange du durch die Visierung einer Waffe schaust.",
   "lullvane.settings.menu.mod_version": "Version dieser Mod",

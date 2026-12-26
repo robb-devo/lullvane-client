@@ -51,6 +51,8 @@
   "lullvane.settings.menu.mount_roll_view.description": "When your mount flies a roll, the picture turns with it in first person.",
   "lullvane.settings.menu.camera_shake": "Camera shake",
   "lullvane.settings.menu.camera_shake.description": "A short tremble when something heavy comes down near you.",
+  "lullvane.settings.menu.idle_camera": "Camera round you while idle",
+  "lullvane.settings.menu.idle_camera.description": "When you stand still for a while, the camera goes slowly round you until you move.",
   "lullvane.settings.menu.aim_mouse": "Calmer mouse when aiming",
   "lullvane.settings.menu.aim_mouse.description": "Slows the mouse down while you look through the sights of a weapon.",
   "lullvane.settings.menu.mod_version": "Version of this mod",

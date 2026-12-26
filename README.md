@@ -39,7 +39,8 @@ into the `mods` folder of your profile and delete the older one there. Your sett
 - Armour that shines in the dark keeps shining when a shader pack is on.
 
 The mod speaks English and German. Title screen, panorama, loading screens and tips can be switched off one by one, and
-Minecraft's own come back. The camera shake, the calmer mouse and the early loading have their switches too.
+Minecraft's own come back. The camera shake, the camera round you
+while you stand idle, the calmer mouse and the early loading have their switches too.
 
 | ![Loading screen](docs/loading.jpg) | ![Settings](docs/settings.jpg) |
 |---|---|
@@ -119,7 +120,7 @@ saves pictures in `build/gametest/screenshots`. It ends by itself after a few mi
 | `menu` | Clickable places the server names beside its menus |
 | `server` | Address, joining, status request, loading the resource pack ahead |
 | `graphics` | Graphics profiles, and which one suits the graphics card |
-| `render` | Riders, worn armour parts, camera shake, aiming and the shine of armour under a shader pack |
+| `render` | Riders, worn armour parts, camera shake, the idle camera, aiming and the shine of armour under a shader pack |
 | `mixin` | The places where Fabric API has no event for what we need |
 
 Bugs and ideas are welcome in the [issues](https://github.com/robb-devo/lullvane-client/issues) or on

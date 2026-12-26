@@ -10,10 +10,12 @@ import com.lullvane.client.network.AreaClickPayload;
 import com.lullvane.client.network.AreasPayload;
 import com.lullvane.client.network.EffectPayload;
 import com.lullvane.client.network.HotspotsPayload;
+import com.lullvane.client.network.IdleCameraPayload;
 import com.lullvane.client.network.KeyBindingsPayload;
 import com.lullvane.client.network.ModVersionPayload;
 import com.lullvane.client.network.SprintPayload;
 import com.lullvane.client.render.AimedWeapon;
+import com.lullvane.client.render.IdleCamera;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -86,6 +88,7 @@ public final class ScreenTour implements ClientModInitializer {
     private volatile SprintPayload receivedSprint;
     private volatile ModVersionPayload receivedVersion;
     private volatile AreaClickPayload receivedClick;
+    private volatile IdleCameraPayload receivedIdle;
     private volatile AssertionError failure;
 
     @Override
@@ -101,6 +104,7 @@ public final class ScreenTour implements ClientModInitializer {
             ServerPlayNetworking.registerGlobalReceiver(SprintPayload.TYPE, (payload, context) -> receivedSprint = payload);
             ServerPlayNetworking.registerGlobalReceiver(ModVersionPayload.TYPE, (payload, context) -> receivedVersion = payload);
             ServerPlayNetworking.registerGlobalReceiver(AreaClickPayload.TYPE, (payload, context) -> receivedClick = payload);
+            ServerPlayNetworking.registerGlobalReceiver(IdleCameraPayload.TYPE, (payload, context) -> receivedIdle = payload);
         });
         Thread.ofPlatform().name("Screen tour").daemon().start(() -> {
             try {
@@ -319,6 +323,7 @@ public final class ScreenTour implements ClientModInitializer {
             "The server got the wrong keys: " + receivedKeys);
         check(receivedVersion != null && !receivedVersion.version().isEmpty(), "The server did not hear the mod's version");
         cameraShake(client);
+        idleCamera(client);
         aiming(client);
         sprintKey(client);
         hotspot(client);
@@ -344,6 +349,69 @@ public final class ScreenTour implements ClientModInitializer {
     private static double cameraRoll(Minecraft minecraft) {
         Quaternionf rotation = minecraft.gameRenderer.getMainCamera().rotation();
         return Math.abs(rotation.transformUnit(new Vector3f(1, 0, 0)).y);
+    }
+
+    /** Out of the eyes, round the player, and back at the first key, or at once when the player is hurt or the server says so. */
+    private void idleCamera(TestClient client) throws InterruptedException {
+        client.run(minecraft -> {
+            minecraft.options.hideGui = false;
+            minecraft.player.setXRot(10);
+        });
+        client.settle();
+        client.picture("idle_before");
+        beginIdleCamera(client);
+        for (int i = 1; i <= 8; i++) {
+            client.sleep(500);
+            client.picture("idle_out_" + i);
+        }
+        client.sleep(8000);
+        client.picture("idle_round");
+        check(client.ask(ScreenTour::cameraDistance) > 1.5, "The camera is still near the eyes");
+        check(client.ask(minecraft -> minecraft.gameRenderer.getMainCamera().isDetached()), "The player is not drawn");
+        client.key(GLFW.GLFW_KEY_F2, true);
+        client.key(GLFW.GLFW_KEY_F2, false);
+        check(client.ask(minecraft -> IdleCamera.isOn()), "A screenshot has ended it");
+
+        client.key(GLFW.GLFW_KEY_X, true);
+        client.key(GLFW.GLFW_KEY_X, false);
+        client.sleep(1500);
+        checkOwnView(client, "a key");
+        check(new IdleCameraPayload(false).equals(receivedIdle), "The server does not know that the player is back");
+        client.picture("idle_after");
+
+        beginIdleCamera(client);
+        client.sleep(3000);
+        client.run(minecraft -> minecraft.player.hurtTime = 10);
+        client.sleep(300);
+        checkOwnView(client, "a blow");
+        client.run(minecraft -> minecraft.player.hurtTime = 0);
+
+        beginIdleCamera(client);
+        client.sleep(3000);
+        client.run(minecraft -> send(minecraft, new IdleCameraPayload(false)));
+        client.waitUntil("the server's word", minecraft -> !IdleCamera.isOn());
+        client.sleep(100);
+        checkOwnView(client, "the server");
+
+        client.run(minecraft -> LullvaneConfig.get().idleCamera = false);
+        client.run(minecraft -> send(minecraft, new IdleCameraPayload(true)));
+        client.sleep(1000);
+        checkOwnView(client, "the switch");
+        client.run(minecraft -> LullvaneConfig.get().idleCamera = true);
+    }
+
+    private static void beginIdleCamera(TestClient client) throws InterruptedException {
+        client.run(minecraft -> send(minecraft, new IdleCameraPayload(true)));
+        client.waitUntil("the idle camera", minecraft -> IdleCamera.isOn());
+    }
+
+    private static double cameraDistance(Minecraft minecraft) {
+        return minecraft.gameRenderer.getMainCamera().getPosition().distanceTo(minecraft.player.getEyePosition());
+    }
+
+    private static void checkOwnView(TestClient client, String reason) {
+        check(client.ask(minecraft -> !IdleCamera.hidesHand() && cameraDistance(minecraft) < 0.05
+            && !minecraft.gameRenderer.getMainCamera().isDetached()), "The player does not have their own view back after " + reason);
     }
 
     /** With sights at the eye the mouse is slower, and only then. */

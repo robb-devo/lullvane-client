@@ -53,6 +53,18 @@ class PayloadTest {
     }
 
     @Test
+    void idleCamera() {
+        for (boolean active : new boolean[] {false, true}) {
+            String bytes = active ? "0101" : "0100";
+            FriendlyByteBuf written = new FriendlyByteBuf(Unpooled.buffer());
+            IdleCameraPayload.CODEC.encode(written, new IdleCameraPayload(active));
+            assertEquals(bytes, ByteBufUtil.hexDump(written));
+            assertEquals(new IdleCameraPayload(active), IdleCameraPayload.CODEC.decode(buffer(bytes + "abcdef")));
+        }
+        assertEquals(new IdleCameraPayload(false), IdleCameraPayload.CODEC.decode(buffer("02" + "abcdef")));
+    }
+
+    @Test
     void hotspots() {
         HotspotsPayload payload = new HotspotsPayload(List.of(new HotspotsPayload.Hotspot(9,
             new ScreenRectangle(-80, 35, 105, 18), new ScreenRectangle(-17, 37, 39, 14))));
