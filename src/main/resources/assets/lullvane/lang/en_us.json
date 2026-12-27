@@ -55,6 +55,8 @@
   "lullvane.settings.menu.idle_camera.description": "When you stand still for a while, the camera goes slowly round you until you move.",
   "lullvane.settings.menu.cave_echo": "Echo in caves and halls",
   "lullvane.settings.menu.cave_echo.description": "Sounds in a cave, a mine or a large hall have an echo, the longer the larger the place is.",
+  "lullvane.settings.menu.deep_snow": "Living snow",
+  "lullvane.settings.menu.deep_snow.description": "Snow sprays up under feet, landings and blows, and keeps soft footprints, furrows and craters for a while.",
   "lullvane.settings.menu.aim_mouse": "Calmer mouse when aiming",
   "lullvane.settings.menu.aim_mouse.description": "Slows the mouse down while you look through the sights of a weapon.",
   "lullvane.settings.menu.mod_version": "Version of this mod",

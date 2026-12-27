@@ -55,6 +55,8 @@
   "lullvane.settings.menu.idle_camera.description": "Stehst du eine Weile still, fährt die Kamera langsam um dich herum, bis du dich bewegst.",
   "lullvane.settings.menu.cave_echo": "Echo in Höhlen und Hallen",
   "lullvane.settings.menu.cave_echo.description": "In Höhlen, Minen und großen Hallen hallen Geräusche nach, je größer der Raum, desto länger.",
+  "lullvane.settings.menu.deep_snow": "Lebendiger Schnee",
+  "lullvane.settings.menu.deep_snow.description": "Schnee stiebt unter Füßen, bei Landungen und Schlägen auf und behält eine Weile weiche Fußspuren, Furchen und Krater.",
   "lullvane.settings.menu.aim_mouse": "Ruhigere Maus beim Zielen",
   "lullvane.settings.menu.aim_mouse.description": "Macht die Maus langsamer, solange du durch die Visierung einer Waffe schaust.",
   "lullvane.settings.menu.mod_version": "Version dieser Mod",

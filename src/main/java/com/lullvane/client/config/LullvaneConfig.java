@@ -40,6 +40,8 @@ public final class LullvaneConfig {
     public boolean idleCamera = true;
     /** Let caves and halls answer to the sounds in them. */
     public boolean caveEcho = true;
+    /** Let snow fly up and keep the tracks of whoever walks through it. */
+    public boolean deepSnow = true;
     /** Slow the mouse down while looking through sights. */
     public boolean aimMouse = true;
     /** Load the network's resource pack while the title screen is open. */
