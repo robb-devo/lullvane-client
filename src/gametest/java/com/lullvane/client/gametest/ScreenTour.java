@@ -16,6 +16,7 @@ import com.lullvane.client.network.ModVersionPayload;
 import com.lullvane.client.network.SprintPayload;
 import com.lullvane.client.render.AimedWeapon;
 import com.lullvane.client.render.IdleCamera;
+import com.lullvane.client.sound.CaveEcho;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -35,11 +36,14 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -55,6 +59,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.joml.Quaternionf;
@@ -324,6 +330,7 @@ public final class ScreenTour implements ClientModInitializer {
         check(receivedVersion != null && !receivedVersion.version().isEmpty(), "The server did not hear the mod's version");
         cameraShake(client);
         idleCamera(client);
+        caveEcho(client);
         aiming(client);
         sprintKey(client);
         hotspot(client);
@@ -412,6 +419,43 @@ public final class ScreenTour implements ClientModInitializer {
     private static void checkOwnView(TestClient client, String reason) {
         check(client.ask(minecraft -> !IdleCamera.hidesHand() && cameraDistance(minecraft) < 0.05
             && !minecraft.gameRenderer.getMainCamera().isDetached()), "The player does not have their own view back after " + reason);
+    }
+
+    /** Silence in the open, an answer in a hall of stone, and silence again when the hall is gone or the switch is off. */
+    private static void caveEcho(TestClient client) throws InterruptedException {
+        if (!client.ask(minecraft -> CaveEcho.isAvailable())) {
+            LOGGER.warn("No sound device with effects here: the echo was not tested");
+            return;
+        }
+        check(client.ask(minecraft -> CaveEcho.level()) == 0, "An echo in the open");
+        client.run(minecraft -> {
+            minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.05);
+            hall(minecraft, Blocks.STONE.defaultBlockState());
+        });
+        client.waitUntil("the echo of the hall", minecraft -> CaveEcho.level() > 0.5F);
+        client.run(minecraft -> minecraft.level.playLocalSound(minecraft.player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1, 1, false));
+        client.sleep(1500);
+        client.run(minecraft -> LullvaneConfig.get().caveEcho = false);
+        client.waitUntil("the switch", minecraft -> CaveEcho.level() == 0);
+        client.run(minecraft -> LullvaneConfig.get().caveEcho = true);
+        client.waitUntil("the switch back", minecraft -> CaveEcho.level() > 0.5F);
+        client.run(minecraft -> hall(minecraft, Blocks.AIR.defaultBlockState()));
+        client.waitUntil("the open", minecraft -> CaveEcho.level() == 0);
+        client.run(minecraft -> minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
+    }
+
+    /** Walls and a roof round the player, 21 blocks wide. */
+    private static void hall(Minecraft minecraft, BlockState wall) {
+        minecraft.getSingleplayerServer().execute(() -> {
+            ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+            BlockPos middle = player.blockPosition();
+            for (BlockPos block : BlockPos.betweenClosed(middle.offset(-10, 0, -10), middle.offset(10, 10, 10))) {
+                if (Math.abs(block.getX() - middle.getX()) == 10 || Math.abs(block.getZ() - middle.getZ()) == 10
+                    || block.getY() - middle.getY() == 10) {
+                    player.serverLevel().setBlockAndUpdate(block, wall);
+                }
+            }
+        });
     }
 
     /** With sights at the eye the mouse is slower, and only then. */

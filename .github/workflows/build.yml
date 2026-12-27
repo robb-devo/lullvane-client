@@ -34,6 +34,8 @@ jobs:
     env:
       # Software rendering; the runner has no graphics card.
       LIBGL_ALWAYS_SOFTWARE: 1
+      # A sound device that plays into nothing; the runner has no sound card either.
+      ALSOFT_DRIVERS: "null"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5

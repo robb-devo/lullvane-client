@@ -8,6 +8,7 @@ import com.lullvane.client.network.SprintReporter;
 import com.lullvane.client.render.CameraShake;
 import com.lullvane.client.render.IdleCamera;
 import com.lullvane.client.server.PackPreloader;
+import com.lullvane.client.sound.CaveEcho;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -28,6 +29,7 @@ public final class LullvaneClient implements ClientModInitializer {
         ModVersionReporter.register();
         CameraShake.register();
         IdleCamera.register();
+        CaveEcho.register();
         PackPreloader.register();
     }
 

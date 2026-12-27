@@ -17,3 +17,6 @@ accessible field net/minecraft/client/gui/screens/Screen PANORAMA Lnet/minecraft
 # PackPreloader loads through Minecraft's own queue into its own cache
 accessible field net/minecraft/client/resources/server/DownloadedPackSource downloadQueue Lnet/minecraft/server/packs/DownloadQueue;
 accessible field net/minecraft/server/packs/DownloadQueue cacheDir Ljava/nio/file/Path;
+
+# SoundEngineMixin sends a sound to the echo
+accessible field com/mojang/blaze3d/audio/Channel source I

@@ -15,7 +15,9 @@
     "MinecraftMixin",
     "MouseHandlerMixin",
     "PanoramaRendererMixin",
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "SoundEngineMixin",
+    "SoundLibraryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

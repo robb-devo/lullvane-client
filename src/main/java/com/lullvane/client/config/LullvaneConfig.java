@@ -38,6 +38,8 @@ public final class LullvaneConfig {
     public boolean cameraShake = true;
     /** Let the camera go round the player while they stand still and the server says that nothing is happening. */
     public boolean idleCamera = true;
+    /** Let caves and halls answer to the sounds in them. */
+    public boolean caveEcho = true;
     /** Slow the mouse down while looking through sights. */
     public boolean aimMouse = true;
     /** Load the network's resource pack while the title screen is open. */

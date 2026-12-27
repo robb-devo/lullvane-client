@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "game": "minecraft",
-  "versionId": "2.0.4",
+  "versionId": "2.0.5",
   "name": "Lullvane",
   "summary": "Optional client pack for the Lullvane network (play.lullvane.com): more FPS, the Complementary Reimagined shader by EminGT and the Lullvane menus. Lullvane needs no mods, plain Minecraft 1.21.1 works too.",
   "files": [
