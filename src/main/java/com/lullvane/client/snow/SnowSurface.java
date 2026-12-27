@@ -17,10 +17,14 @@ final class SnowSurface {
     private static final float UNTOUCHED = 6;
     /** How far it sinks where somebody has waded through, beside the footprints. */
     private static final float TROUGH = 1.7F;
+    /** How much the columns farther away count, or slopes would be stairs. */
+    private static final float SOFT = 0.4F;
     private static final float LOWEST = 0.4F;
     private static final float HIGHEST = 15.9F;
-    /** Pieces are joined where nobody could see the difference: in pixels, and in shares of the light. */
-    private static final float SAME_HEIGHT = 0.06F;
+    /** Heights are rounded to this part of a pixel, so that level snow is exactly level. */
+    private static final float ROUND = 64;
+    /** Pieces are joined where the ground could not even shine through the seam: in pixels, and in shares of the light. */
+    private static final float SAME_HEIGHT = 0.02F;
     private static final float SAME_SHADE = 0.02F;
     private static final int LARGEST = 8;
 
@@ -59,7 +63,7 @@ final class SnowSurface {
         }
         for (int z = 0; z < CORNERS; z++) {
             for (int x = 0; x < CORNERS; x++) {
-                heights[z * CORNERS + x] = middle(columns, x, z, 1);
+                heights[z * CORNERS + x] = Math.round(Mth.lerp(SOFT, middle(columns, x, z, 1), middle(columns, x, z, 2)) * ROUND) / ROUND;
                 shades[z * CORNERS + x] = shadeAt(x, z);
             }
         }

@@ -470,10 +470,10 @@ public final class ScreenTour implements ClientModInitializer {
         check(client.ask(minecraft -> DeepSnow.trackedBlocks()) == 0, "Tracks before anybody has walked");
         client.run(minecraft -> minecraft.options.hideGui = true);
         client.picture("snow_untouched");
-        walk(client, -90, 900, false);
+        walk(client, -90, 1200, false);
         walk(client, 180, 700, true);
         client.picture("snow_running");
-        walk(client, 90, 1100, true);
+        walk(client, 90, 1500, true);
         client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> {
             ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
             player.teleportTo(player.serverLevel(), player.getX(), player.getY() + 6, player.getZ(), 0, 40);

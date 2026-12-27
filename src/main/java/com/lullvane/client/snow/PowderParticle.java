@@ -25,7 +25,7 @@ final class PowderParticle extends TextureSheetParticle {
         friction = puff ? 0.86F : 0.95F;
         gravity = puff ? 0.04F : 0.75F;
         lifetime = puff ? 10 + random.nextInt(11) : 20;
-        size = scale * (puff ? 0.11F + random.nextFloat() * 0.13F : 0.025F + random.nextFloat() * 0.03F);
+        size = scale * (puff ? 0.06F + random.nextFloat() * 0.08F : 0.025F + random.nextFloat() * 0.03F);
         strength = puff ? 0.45F + random.nextFloat() * 0.25F : 1;
         roll = puff ? random.nextInt(4) * (float) (Math.PI / 2) : 0;
         oRoll = roll;
@@ -45,7 +45,7 @@ final class PowderParticle extends TextureSheetParticle {
 
     @Override
     public float getQuadSize(float partialTick) {
-        return puff ? size * (1 + 1.6F * Math.min(1, (age + partialTick) / lifetime)) : size;
+        return puff ? size * (1 + 1.1F * Math.min(1, (age + partialTick) / lifetime)) : size;
     }
 
     @Override

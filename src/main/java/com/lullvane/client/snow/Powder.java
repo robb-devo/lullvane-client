@@ -16,7 +16,7 @@ final class Powder {
     private static final int PUFFS = 3;
     private static final int CRUMBS = 2;
     /** New ones in a tick, however many run and fight. They live for a second at the most. */
-    private static final int BUDGET = 28;
+    private static final int BUDGET = 40;
     private static final double SKIRT = 0.35;
 
     private static final RandomSource RANDOM = RandomSource.create();
@@ -41,7 +41,7 @@ final class Powder {
      */
     static void step(ClientLevel level, Vec3 foot, Vec3 motion, double weight) {
         double speed = motion.horizontalDistance();
-        int amount = amount(speed * 26 * weight - 2);
+        int amount = amount(speed * 42 * weight - 2);
         for (int i = 0; i < amount; i++) {
             // Forwards, more slowly than the foot, so that it stays behind
             Vec3 way = motion.scale(0.15 + RANDOM.nextDouble() * 0.45).add(scatter(0.03 + speed * 0.12));
@@ -51,7 +51,7 @@ final class Powder {
 
     /** A ring that runs outwards, from something that came down. */
     static void burst(ClientLevel level, Vec3 middle, double speed, double weight) {
-        int amount = amount(speed * 30 * weight);
+        int amount = amount(speed * 45 * weight);
         double turn = RANDOM.nextDouble() * Mth.TWO_PI;
         for (int i = 0; i < amount; i++) {
             double angle = turn + (i + RANDOM.nextDouble() * 0.7) * Mth.TWO_PI / amount;
@@ -63,7 +63,7 @@ final class Powder {
 
     /** The wind of a blow over the snow in front of whoever strikes. */
     static void sweep(ClientLevel level, Vec3 middle, Vec3 towards, double weight) {
-        int amount = amount(7 * weight);
+        int amount = amount(10 * weight);
         for (int i = 0; i < amount; i++) {
             double across = RANDOM.nextDouble() * 2 - 1;
             Vec3 side = new Vec3(-towards.z, 0, towards.x).scale(across);

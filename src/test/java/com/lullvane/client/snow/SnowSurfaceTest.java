@@ -73,7 +73,7 @@ class SnowSurfaceTest {
         for (int z = 0; z <= SIZE; z++) {
             highest = Math.max(highest, west.height(SIZE - 1, z));
         }
-        assertTrue(highest > 6.3, "No rim: " + highest);
+        assertTrue(highest > 6.2, "No rim: " + highest);
     }
 
     @Test
