@@ -1,0 +1,18 @@
+{
+  "setupDone": true,
+  "titleScreen": true,
+  "hubPanorama": true,
+  "loadingScreen": true,
+  "loadingTips": true,
+  "playerCount": true,
+  "keyNames": true,
+  "mountSprint": true,
+  "mountRollView": true,
+  "modVersion": true,
+  "cameraShake": true,
+  "idleCamera": true,
+  "caveEcho": true,
+  "deepSnow": true,
+  "aimMouse": true,
+  "preloadPack": true
+}
