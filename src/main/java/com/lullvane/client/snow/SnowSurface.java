@@ -112,7 +112,7 @@ final class SnowSurface {
         depths[column] = Math.max(0, before - columns[column]);
     }
 
-    /** The middle of the columns round a corner, so many to each side. */
+    /** The middle of the columns round a corner, so many to each side. NaN where no snow lies. */
     private static float middle(float[] columns, int x, int z, int reach) {
         float sum = 0;
         int count = 0;
@@ -125,7 +125,7 @@ final class SnowSurface {
                 }
             }
         }
-        return count == 0 ? 0 : sum / count;
+        return count == 0 ? Float.NaN : sum / count;
     }
 
     /**
@@ -135,7 +135,8 @@ final class SnowSurface {
     private float shadeAt(int x, int z) {
         float height = heights[z * CORNERS + x];
         float hollow = Math.clamp(middle(columns, x, z, 2) - height, 0, 3);
-        float rise = Math.clamp(middle(columns, x + 1, z + 1, 1) - height, -3, 2);
+        float next = middle(columns, x + 1, z + 1, 1);
+        float rise = Float.isNaN(next) ? 0 : Math.clamp(next - height, -3, 2);
         return Math.clamp(1 - 0.05F * middle(depths, x, z, 1) - 0.07F * hollow + 0.06F * rise, 0.5F, 1);
     }
 

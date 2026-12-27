@@ -103,7 +103,7 @@ class SnowSurfaceTest {
             before = track.change(0);
         }
         assertEquals(10, changes);
-        assertEquals(0, before);
+        assertEquals(0, before, 0.0F);
         track.renew();
         assertEquals(0, track.change(0));
     }
