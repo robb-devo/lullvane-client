@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.6
 
 - Snow on Lullvane gives way: powder sprays up where players, monsters and mounts run, land and strike, feet and paws leave prints
   with a rim of pushed snow, hard landings leave craters, and the server's own tracks and furrows lose their steps. All of it fills up
