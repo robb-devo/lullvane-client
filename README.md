@@ -35,13 +35,14 @@ into the `mods` folder of your profile and delete the older one there. Your sett
 - Shoulder plates, wings and spikes of armour turn and lean exactly with the body that wears them.
 - The camera trembles for a moment when something heavy comes down near you.
 - Caves, mines and large halls have an echo, the longer the larger they are.
+- Snow sprays up under running feet and keeps soft footprints, furrows and craters for a while.
 - When you stand still for a while, the camera goes slowly round you until you move.
 - The mouse is calmer while you look through the sights of a weapon.
 - The server's current resource pack loads while you are still in the title screen, so joining is faster.
 - Armour that shines in the dark keeps shining when a shader pack is on.
 
 The mod speaks English and German. Title screen, panorama, loading screens and tips can be switched off one by one, and
-Minecraft's own come back. The echo, the camera shake, the
+Minecraft's own come back. The echo, the snow, the camera shake, the
 camera round you while you stand idle, the calmer mouse and the early loading have their switches too.
 
 | ![Loading screen](docs/loading.jpg) | ![Settings](docs/settings.jpg) |
@@ -120,6 +121,7 @@ saves pictures in `build/gametest/screenshots`. It ends by itself after a few mi
 | `gui.loading` | Start-up, joining and the tips |
 | `network` | The messages between mod and server, written down in [PROTOCOL.md](docs/PROTOCOL.md) |
 | `menu` | Clickable places the server names beside its menus |
+| `snow` | Powder in the air and tracks in the snow the server lays |
 | `sound` | The echo of caves and halls |
 | `server` | Address, joining, status request, loading the resource pack ahead |
 | `graphics` | Graphics profiles, and which one suits the graphics card |

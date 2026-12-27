@@ -16,6 +16,7 @@ import com.lullvane.client.network.ModVersionPayload;
 import com.lullvane.client.network.SprintPayload;
 import com.lullvane.client.render.AimedWeapon;
 import com.lullvane.client.render.IdleCamera;
+import com.lullvane.client.snow.DeepSnow;
 import com.lullvane.client.sound.CaveEcho;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
@@ -59,8 +60,11 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.joml.Quaternionf;
@@ -331,6 +335,7 @@ public final class ScreenTour implements ClientModInitializer {
         cameraShake(client);
         idleCamera(client);
         caveEcho(client);
+        deepSnow(client);
         aiming(client);
         sprintKey(client);
         hotspot(client);
@@ -456,6 +461,82 @@ public final class ScreenTour implements ClientModInitializer {
                 }
             }
         });
+    }
+
+    /** A field of snow as a server lays it, with looks of this tour's own: walking through it leaves tracks, and the switch takes them away. */
+    private static void deepSnow(TestClient client) throws InterruptedException {
+        client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> snowField(minecraft)));
+        client.sleep(3000);
+        check(client.ask(minecraft -> DeepSnow.trackedBlocks()) == 0, "Tracks before anybody has walked");
+        client.run(minecraft -> minecraft.options.hideGui = true);
+        client.picture("snow_untouched");
+        walk(client, -90, 900, false);
+        walk(client, 180, 700, true);
+        client.picture("snow_running");
+        walk(client, 90, 1100, true);
+        client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> {
+            ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+            player.teleportTo(player.serverLevel(), player.getX(), player.getY() + 6, player.getZ(), 0, 40);
+        }));
+        client.waitUntil("the ground", minecraft -> !minecraft.player.onGround());
+        client.waitUntil("the landing", minecraft -> minecraft.player.onGround());
+        client.sleep(100);
+        client.picture("snow_landing");
+        client.sleep(2000);
+        int tracked = client.ask(minecraft -> DeepSnow.trackedBlocks());
+        LOGGER.info("{} blocks of snow with tracks, {} frames a second", tracked, client.ask(Minecraft::getFps));
+        check(tracked > 10, "Only " + tracked + " blocks with tracks");
+        client.picture("snow_crater");
+        client.run(minecraft -> {
+            minecraft.player.getAbilities().flying = true;
+            minecraft.player.setPos(minecraft.player.position().add(-1, 2.2, -1.5));
+            minecraft.player.setDeltaMovement(0, 0, 0);
+            minecraft.player.setYRot(-35);
+            minecraft.player.setXRot(42);
+        });
+        client.sleep(3000);
+        client.picture("snow_tracks");
+        client.run(minecraft -> LullvaneConfig.get().deepSnow = false);
+        client.sleep(3000);
+        check(client.ask(minecraft -> DeepSnow.trackedBlocks()) == 0, "Tracks without the switch");
+        client.picture("snow_switched_off");
+        client.run(minecraft -> {
+            LullvaneConfig.get().deepSnow = true;
+            minecraft.player.getAbilities().flying = false;
+            minecraft.options.hideGui = false;
+        });
+        client.settle();
+    }
+
+    private static void walk(TestClient client, float yaw, int millis, boolean sprinting) throws InterruptedException {
+        client.run(minecraft -> {
+            minecraft.player.setYRot(yaw);
+            minecraft.player.setXRot(35);
+            minecraft.options.keyUp.setDown(true);
+            minecraft.options.keySprint.setDown(sprinting);
+        });
+        client.sleep(millis);
+        client.run(minecraft -> {
+            minecraft.options.keyUp.setDown(false);
+            minecraft.options.keySprint.setDown(false);
+        });
+    }
+
+    /** Level ground with deep snow, and a trodden way through it like the server's. */
+    private static void snowField(Minecraft minecraft) {
+        ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+        BlockPos middle = player.blockPosition();
+        for (BlockPos block : BlockPos.betweenClosed(middle.offset(-14, -1, -14), middle.offset(14, 8, 14))) {
+            BlockState state = Blocks.AIR.defaultBlockState();
+            if (block.getY() < middle.getY()) {
+                state = Blocks.SNOW_BLOCK.defaultBlockState();
+            } else if (block.getY() == middle.getY()) {
+                Block snow = block.getZ() == middle.getZ() + 4 ? Blocks.ACACIA_BUTTON : Blocks.BIRCH_BUTTON;
+                state = snow.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR).setValue(ButtonBlock.POWERED, true);
+            }
+            player.serverLevel().setBlock(block, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        player.teleportTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5);
     }
 
     /** With sights at the eye the mouse is slower, and only then. */

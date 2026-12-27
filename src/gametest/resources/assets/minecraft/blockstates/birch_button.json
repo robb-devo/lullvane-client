@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "minecraft:block/birch_button"
+    },
+    "powered=true": {
+      "model": "lullvane-gametest:block/winter/deep"
+    }
+  }
+}

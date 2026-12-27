@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Snow on Lullvane gives way: powder sprays up where players, monsters and mounts run, land and strike, feet and paws leave prints
+  with a rim of pushed snow, hard landings leave craters, and the server's own tracks and furrows lose their steps. All of it fills up
+  slowly. It is only drawn, on this computer; the server's snow stays as it is. It has a switch.
+
 ## 2.0.5
 
 - Caves, mines and large halls have an echo, the longer the larger they are. It fades when you step outside, and music and menus

@@ -24,12 +24,15 @@ final class Walkers {
     private static final double LANDING = 0.3;
     private static final double HARD_LANDING = 0.6;
     private static final double SLOWEST = 0.02;
+    private static final double TRAIL = 0.25;
     private static final double PLAYER_WIDTH = 0.6;
 
     /** What is remembered of one of them from tick to tick. */
     private static final class Walker {
         private Vec3 last;
         private double sinceStep;
+        private double sinceTrail;
+        private boolean left;
         private double falling;
         private boolean onGround = true;
         private int swing;
@@ -41,8 +44,18 @@ final class Walkers {
         }
     }
 
+    private static final double RUNS = 0.24;
+    /** From here on it is a beast on four legs. */
+    private static final double FOUR_LEGS = 0.85;
+    private static final float FOOT_DEPTH = 5;
+
+    private final SnowTracks tracks;
     private final Map<Integer, Walker> walkers = new HashMap<>();
     private int now;
+
+    Walkers(SnowTracks tracks) {
+        this.tracks = tracks;
+    }
 
     void clear() {
         walkers.clear();
@@ -94,6 +107,10 @@ final class Walkers {
         Vec3 top = position.add(0, 0.25, 0);
         if (landed && fall > LANDING) {
             Powder.burst(level, top, fall, weight);
+            if (fall > HARD_LANDING) {
+                double radius = Math.min(1.8, width * (0.75 + fall * 0.45));
+                tracks.press(level, position, Shape.crater(radius, FOOT_DEPTH + 1, entity.getId()));
+            }
         } else if (hurt) {
             Powder.burst(level, top, LANDING, weight);
         }
@@ -108,11 +125,35 @@ final class Walkers {
         if (speed < SLOWEST) {
             return;
         }
+        walker.sinceTrail += speed;
+        if (walker.sinceTrail >= TRAIL) {
+            walker.sinceTrail = 0;
+            tracks.press(level, position, Shape.trail(width / 2 + 0.5));
+        }
         walker.sinceStep += speed;
         if (walker.sinceStep >= stride(width, speed)) {
             walker.sinceStep = 0;
             Powder.step(level, top, motion, weight);
+            tread(level, position, motion, width, speed, walker);
         }
+    }
+
+    /** Left and right in turn. On four legs it is one in front and the other behind. */
+    private void tread(ClientLevel level, Vec3 position, Vec3 motion, double width, double speed, Walker walker) {
+        double yaw = Math.atan2(motion.z, motion.x);
+        double side = (walker.left ? -1 : 1) * width * 0.24;
+        walker.left = !walker.left;
+        Vec3 ahead = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
+        Vec3 across = new Vec3(-ahead.z, 0, ahead.x).scale(side);
+        double drag = speed > RUNS ? width * 0.35 : width * 0.08;
+        if (width < FOUR_LEGS) {
+            tracks.press(level, position.add(across), Shape.foot(yaw, width * 0.36, width * 0.21, FOOT_DEPTH, drag));
+            return;
+        }
+        double paw = Math.min(width * 0.13, 0.5);
+        Vec3 front = ahead.scale(width * 0.4);
+        tracks.press(level, position.add(across).add(front), Shape.foot(yaw, paw * 1.15, paw, FOOT_DEPTH, drag / 2));
+        tracks.press(level, position.subtract(across).subtract(front), Shape.foot(yaw, paw * 1.15, paw, FOOT_DEPTH, drag / 2));
     }
 
     /** From one footprint to the next: longer for the large and the fast. */
