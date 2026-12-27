@@ -66,10 +66,13 @@ final class SnowModel extends ForwardingBakedModel {
         QuadEmitter quads = context.getEmitter();
         RenderMaterial material = RendererAccess.INSTANCE.getRenderer().materialFinder().disableDiffuse(true).find();
         surface.pieces((x, z, size) -> {
-            corner(quads, 0, surface, x, z);
-            corner(quads, 1, surface, x, z + size);
-            corner(quads, 2, surface, x + size, z + size);
-            corner(quads, 3, surface, x + size, z);
+            // A piece is two triangles, split from the first corner to the third: along the slope, or it would be folded across
+            int turn = Math.abs(surface.height(x, z) - surface.height(x + size, z + size))
+                <= Math.abs(surface.height(x, z + size) - surface.height(x + size, z)) ? 0 : 3;
+            corner(quads, turn, surface, x, z);
+            corner(quads, turn + 1 & 3, surface, x, z + size);
+            corner(quads, turn + 2 & 3, surface, x + size, z + size);
+            corner(quads, turn + 3 & 3, surface, x + size, z);
             finish(quads, material);
         });
         for (Direction side : Direction.Plane.HORIZONTAL) {
