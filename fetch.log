@@ -1,0 +1,16 @@
+mods/fabric-api-0.116.17+1.21.1.jar
+mods/sodium-fabric-0.6.13+mc1.21.1.jar
+mods/iris-fabric-1.8.8+mc1.21.1.jar
+mods/ScalableLux-0.1.0.1+fabric.d0d58ab-all.jar
+mods/lithium-fabric-0.15.0+mc1.21.1.jar
+mods/entityculling-fabric-1.8.0-mc1.21.jar
+mods/ImmediatelyFast-Fabric-1.6.5+1.21.1.jar
+mods/ferritecore-7.0.3-fabric.jar
+mods/modmenu-11.0.4.jar
+mods/cloth-config-15.0.140-fabric.jar
+mods/citresewn-1.2.2+1.21.jar
+mods/Iceberg-1.21.1-fabric-1.3.2.jar
+mods/Prism-1.21.1-fabric-1.0.11.jar
+mods/LegendaryTooltips-1.21.1-fabric-1.5.5.jar
+shaderpacks/ComplementaryReimagined_r5.9.3.zip
+{"minecraft": "1.21.1", "fabric-loader": "0.19.5"}
