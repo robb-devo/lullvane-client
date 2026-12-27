@@ -132,6 +132,12 @@ public final class ScreenTour implements ClientModInitializer {
 
     private void tour(TestClient client) throws InterruptedException {
         firstStart(client);
+        settings(client);
+        german(client);
+        joining(client);
+        windowSizes(client);
+        reloading(client);
+        preloadedPacks();
         world(client);
     }
 
@@ -326,7 +332,14 @@ public final class ScreenTour implements ClientModInitializer {
         check(receivedKeys.keys().stream().anyMatch(key -> key.binding().equals("key.inventory") && key.key().equals("key.keyboard.e")),
             "The server got the wrong keys: " + receivedKeys);
         check(receivedVersion != null && !receivedVersion.version().isEmpty(), "The server did not hear the mod's version");
+        cameraShake(client);
+        idleCamera(client);
+        caveEcho(client);
         deepSnow(client);
+        aiming(client);
+        sprintKey(client);
+        hotspot(client);
+        area(client);
     }
 
     private static void send(Minecraft minecraft, CustomPacketPayload payload) {

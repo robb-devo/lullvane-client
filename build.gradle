@@ -91,7 +91,7 @@ tasks.withType(JavaExec).configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs += ['-Xlint:all,-processing,-classfile,-serial,-this-escape', '-Xlint:none']
+    options.compilerArgs += ['-Xlint:all,-processing,-classfile,-serial,-this-escape', '-Werror']
 }
 
 test {

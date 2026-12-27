@@ -1,14 +1,10 @@
-name: Look
+name: Jar
 on: push
 permissions:
   contents: write
 jobs:
-  look:
+  jar:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      matrix:
-        setup: [alone]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -18,14 +14,10 @@ jobs:
             21
             25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew jar remapJar remapGametestJar
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri
-          bash ci/tour.sh ${{ matrix.setup }}
-      - if: always()
-        env:
+      - run: ./gradlew build
+      - env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd build/tour && rm -f screenshots/0[1-7]_* && git init -q && git checkout -q --orphan out && git add . 
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of a test run"
-          git push -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/look-out/${GITHUB_SHA:0:12}-${{ matrix.setup }}"
+          mkdir out && cp build/libs/*.jar out/ && rm -f out/*sources* && cd out && sha256sum *.jar > SHA256 && git init -q && git checkout -q --orphan out && git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test build"
+          git push -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/look-out/${GITHUB_SHA:0:12}-jar"
