@@ -65,14 +65,15 @@ final class SnowModel extends ForwardingBakedModel {
         });
         QuadEmitter quads = context.getEmitter();
         RenderMaterial material = RendererAccess.INSTANCE.getRenderer().materialFinder().disableDiffuse(true).find();
+        SmoothLight light = SmoothLight.of(view, block);
         surface.pieces((x, z, size) -> {
             // A piece is two triangles, split from the first corner to the third: along the slope, or it would be folded across
             int turn = Math.abs(surface.height(x, z) - surface.height(x + size, z + size))
                 <= Math.abs(surface.height(x, z + size) - surface.height(x + size, z)) ? 0 : 3;
-            corner(quads, turn, surface, x, z);
-            corner(quads, turn + 1 & 3, surface, x, z + size);
-            corner(quads, turn + 2 & 3, surface, x + size, z + size);
-            corner(quads, turn + 3 & 3, surface, x + size, z);
+            corner(quads, turn, surface, light, x, z);
+            corner(quads, turn + 1 & 3, surface, light, x, z + size);
+            corner(quads, turn + 2 & 3, surface, light, x + size, z + size);
+            corner(quads, turn + 3 & 3, surface, light, x + size, z);
             finish(quads, material);
         });
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -82,11 +83,14 @@ final class SnowModel extends ForwardingBakedModel {
         }
     }
 
-    private void corner(QuadEmitter quads, int index, SnowSurface surface, int x, int z) {
+    private void corner(QuadEmitter quads, int index, SnowSurface surface, @Nullable SmoothLight light, int x, int z) {
         quads.pos(index, x * PIXEL, surface.height(x, z) * PIXEL, z * PIXEL);
         // Seen from above it is a level sheet: slopes are painted on, and get no second shade from the ground beside them
         quads.normal(index, 0, 1, 0);
         paint(quads, index, x, z, surface.shade(x, z));
+        if (light != null) {
+            light.apply(quads, index, x * PIXEL, z * PIXEL);
+        }
     }
 
     private void paint(QuadEmitter quads, int index, float x, float z, float shade) {
