@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +37,11 @@ record SnowLook(float[] heights, boolean trodden, TextureAtlasSprite sprite) {
     /** What lies in this block, or null for anything but deep snow. */
     @Nullable
     static SnowLook of(BlockState state) {
-        return !state.isAir() && Minecraft.getInstance().getBlockRenderer().getBlockModel(state) instanceof SnowModel model ? model.look() : null;
+        // White leaves and white ground are drawn with the same pictures, but they are blocks of the world
+        if (state.isAir() || state.canOcclude() || state.getBlock() instanceof LeavesBlock) {
+            return null;
+        }
+        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state) instanceof SnowModel model ? model.look() : null;
     }
 
     /** Null when tracks can't be pressed into it: too thin, or it hangs out of its block. */
@@ -58,7 +63,7 @@ record SnowLook(float[] heights, boolean trodden, TextureAtlasSprite sprite) {
         for (float height : heights) {
             highest = Math.max(highest, height);
         }
-        return highest < DEEP ? null : new SnowLook(heights, trodden, model.getParticleIcon());
+        return highest < DEEP && !trodden ? null : new SnowLook(heights, trodden, model.getParticleIcon());
     }
 
     /** Lays a level face over the columns it covers. False when it is not inside the block. */
