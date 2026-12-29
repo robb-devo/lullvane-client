@@ -83,14 +83,14 @@ final class SnowTracks {
         now++;
         if (now % SECOND == 0) {
             age(level);
-            thinOut(minecraft.gameRenderer.getMainCamera().getPosition());
+            thinOut(minecraft.gameRenderer.mainCamera().position());
         }
         if (now % BUILD_EVERY == 0) {
             Iterator<Long> waiting = sections.iterator();
             for (int i = 0; i < BUILD_AT_ONCE && waiting.hasNext(); i++) {
                 long section = waiting.next();
                 waiting.remove();
-                minecraft.levelRenderer.setSectionDirty(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
+                minecraft.levelExtractor.setSectionDirty(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
             }
         }
     }

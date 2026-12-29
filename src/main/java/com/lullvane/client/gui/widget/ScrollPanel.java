@@ -110,7 +110,7 @@ public final class ScrollPanel extends AbstractContainerWidget {
     protected void updateWidgetNarration(NarrationElementOutput output) {
         Screen.NarratableSearchResult found = Screen.findNarratableWidget(widgets(), null, output.narrationTrigger());
         if (found != null) {
-            found.entry.updateNarration(output.nest());
+            found.entry().updateNarration(output.nest());
         }
     }
 

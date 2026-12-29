@@ -1,5 +1,6 @@
 package com.lullvane.client.snow;
 
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -118,14 +119,8 @@ class SnowSurfaceTest {
         assertFalse(SnowLook.addTop(heights, sheet(0, 1.1F, 0.5F, 1)));
     }
 
-    private static int[] sheet(float west, float east, float height, float south) {
-        int[] vertices = new int[32];
-        float[][] corners = {{west, 0}, {west, south}, {east, south}, {east, 0}};
-        for (int i = 0; i < 4; i++) {
-            vertices[i * 8] = Float.floatToRawIntBits(corners[i][0]);
-            vertices[i * 8 + 1] = Float.floatToRawIntBits(height);
-            vertices[i * 8 + 2] = Float.floatToRawIntBits(corners[i][1]);
-        }
-        return vertices;
+    private static Vector3f[] sheet(float west, float east, float height, float south) {
+        return new Vector3f[] {new Vector3f(west, height, 0), new Vector3f(west, height, south), new Vector3f(east, height, south),
+            new Vector3f(east, height, 0)};
     }
 }

@@ -1,10 +1,11 @@
 package com.lullvane.client.server;
 
 import com.lullvane.client.LullvaneClient;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
+import net.minecraft.server.network.EventLoopGroupHolder;
+import net.minecraft.util.Util;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -42,7 +43,8 @@ public final class ServerStatusMonitor {
         ServerData server = LullvaneServer.newEntry();
         Util.ioPool().execute(() -> {
             try {
-                pinger.pingServer(server, () -> { }, () -> answer.complete(ServerStatus.online(server)));
+                pinger.pingServer(server, () -> { }, () -> answer.complete(ServerStatus.online(server)),
+                    EventLoopGroupHolder.remote(Minecraft.getInstance().options.useNativeTransport()));
             } catch (Exception e) {
                 answer.completeExceptionally(e);
             }

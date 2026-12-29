@@ -9,9 +9,6 @@ import com.lullvane.client.gui.WindowPixels;
 import com.lullvane.client.gui.widget.ButtonStyle;
 import com.lullvane.client.gui.widget.StyledButton;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
@@ -21,9 +18,12 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -189,7 +189,7 @@ public final class JoinLayer extends AbstractContainerWidget {
     protected void updateWidgetNarration(NarrationElementOutput output) {
         Screen.NarratableSearchResult found = Screen.findNarratableWidget(buttons, null, output.narrationTrigger());
         if (found != null) {
-            found.entry.updateNarration(output.nest());
+            found.entry().updateNarration(output.nest());
         }
     }
 }

@@ -56,7 +56,7 @@ public final class CaveEcho {
 
     private static boolean isOfThePlace(SoundInstance sound) {
         return !sound.isRelative() && sound.getAttenuation() != SoundInstance.Attenuation.NONE
-            && PlaceSounds.isOne(sound.getSource(), sound.getLocation().getPath());
+            && PlaceSounds.isOne(sound.getSource(), sound.getIdentifier().getPath());
     }
 
     /** Whether the sound device can do it. */
@@ -89,11 +89,11 @@ public final class CaveEcho {
     }
 
     private static EchoRoom room(Minecraft minecraft) {
-        Camera ear = minecraft.gameRenderer.getMainCamera();
+        Camera ear = minecraft.gameRenderer.mainCamera();
         if (minecraft.level == null || !ear.isInitialized() || !LullvaneConfig.get().caveEcho) {
             SCAN.clear();
             return EchoRoom.OPEN;
         }
-        return SCAN.tick(minecraft.level, ear.getPosition());
+        return SCAN.tick(minecraft.level, ear.position());
     }
 }

@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,9 +33,9 @@ abstract class MouseHandlerMixin {
     }
 
     /** The click that brings the player's own view back was not meant for what they cannot see. */
-    @Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
-    private void lullvane$wakeByClick(long window, int button, int action, int modifiers, CallbackInfo callback) {
-        if (action == InputConstants.PRESS && window == minecraft.getWindow().getWindow() && minecraft.screen == null && IdleCamera.isOn()) {
+    @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
+    private void lullvane$wakeByClick(long window, MouseButtonInfo button, int action, CallbackInfo callback) {
+        if (action == InputConstants.PRESS && window == minecraft.getWindow().handle() && minecraft.gui.screen() == null && IdleCamera.isOn()) {
             IdleCamera.wake();
             callback.cancel();
         }

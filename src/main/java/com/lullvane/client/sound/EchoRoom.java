@@ -81,7 +81,7 @@ record EchoRoom(float level, float decay, float delay) {
     }
 
     private static float smooth(float from, float to, float value) {
-        float x = Mth.clamp((value - from) / (to - from), 0.0F, 1.0F);
+        float x = Math.clamp((value - from) / (to - from), 0.0F, 1.0F);
         return x * x * (3.0F - 2.0F * x);
     }
 

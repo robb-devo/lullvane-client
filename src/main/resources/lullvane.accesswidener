@@ -1,22 +1,22 @@
 accessWidener v2 official
 
-# PhotoTexture hands Minecraft a picture that was read as JPEG
-accessible method com/mojang/blaze3d/platform/NativeImage <init> (Lcom/mojang/blaze3d/platform/NativeImage$Format;IIZJ)V
-
 # JoinScreens tells apart where these two screens come from and lead to
 accessible field net/minecraft/client/gui/screens/DisconnectedScreen parent Lnet/minecraft/client/gui/screens/Screen;
-accessible field net/minecraft/client/gui/screens/ReceivingLevelScreen reason Lnet/minecraft/client/gui/screens/ReceivingLevelScreen$Reason;
+accessible field net/minecraft/client/gui/screens/LevelLoadingScreen reason Lnet/minecraft/client/gui/screens/LevelLoadingScreen$Reason;
 
 # MenuAreas finds the corner of the menu
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
 
-# PanoramaRendererMixin leaves the panoramas of other mods alone
-accessible field net/minecraft/client/gui/screens/Screen PANORAMA Lnet/minecraft/client/renderer/PanoramaRenderer;
-
 # PackPreloader loads through Minecraft's own queue into its own cache
-accessible field net/minecraft/client/resources/server/DownloadedPackSource downloadQueue Lnet/minecraft/server/packs/DownloadQueue;
-accessible field net/minecraft/server/packs/DownloadQueue cacheDir Ljava/nio/file/Path;
+accessible field net/minecraft/client/resources/server/DownloadedPackSource downloadQueue Lnet/minecraft/client/resources/server/DownloadQueue;
+accessible field net/minecraft/client/resources/server/DownloadQueue cacheDir Ljava/nio/file/Path;
 
 # SoundEngineMixin sends a sound to the echo
 accessible field com/mojang/blaze3d/audio/Channel source I
+
+# PluginTags reads what is on an item without a copy of all of it
+accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraft/nbt/CompoundTag;
+
+# TrimGlow shines like an enderman's eyes, lifted off the body as far as the armour is
+accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;

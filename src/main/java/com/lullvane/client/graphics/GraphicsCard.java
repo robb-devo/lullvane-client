@@ -1,6 +1,6 @@
 package com.lullvane.client.graphics;
 
-import com.mojang.blaze3d.platform.GlUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +24,7 @@ public final class GraphicsCard {
     }
 
     public static GraphicsProfile recommendedProfile() {
-        return recommendedProfile(GlUtil.getRenderer());
+        return recommendedProfile(RenderSystem.getDevice().getDeviceInfo().name());
     }
 
     static GraphicsProfile recommendedProfile(String renderer) {

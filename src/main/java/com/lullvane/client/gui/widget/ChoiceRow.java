@@ -2,7 +2,6 @@ package com.lullvane.client.gui.widget;
 
 import com.lullvane.client.gui.Glide;
 import com.lullvane.client.gui.Palette;
-import com.lullvane.client.gui.Shapes;
 import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

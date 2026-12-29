@@ -2,10 +2,10 @@ package com.lullvane.client.gui.loading;
 
 import com.lullvane.client.config.LullvaneConfig;
 import com.lullvane.client.integration.OptionalMods;
-import net.minecraft.util.Util;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +31,7 @@ final class Tips {
     /** Empty when the player wants none, and at the start of the game until the language files are there. */
     static Component current() {
         String key = KEYS.get((int) (Util.getMillis() / SHOWN_MILLIS % KEYS.size()));
-        boolean shown = LullvaneConfig.get().loadingTips && I18n.exists(key);
+        boolean shown = LullvaneConfig.get().loadingTips && Language.getInstance().has(key);
         return shown ? Component.translatable(key) : CommonComponents.EMPTY;
     }
 

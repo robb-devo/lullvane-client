@@ -1,22 +1,20 @@
 package com.lullvane.client.snow;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.phys.Vec3;
 
 /** A puff grows and fades while the air holds it. A crumb falls, and is gone where it came from. */
-final class PowderParticle extends TextureSheetParticle {
+final class PowderParticle extends SingleQuadParticle {
     private final boolean puff;
     private final float size;
     private final float strength;
     private final double ground;
 
     PowderParticle(ClientLevel level, Vec3 from, Vec3 way, TextureAtlasSprite sprite, boolean puff, float scale) {
-        super(level, from.x, from.y, from.z);
+        super(level, from.x, from.y, from.z, sprite);
         this.puff = puff;
-        setSprite(sprite);
         xd = way.x;
         yd = way.y;
         zd = way.z;
@@ -49,7 +47,7 @@ final class PowderParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected Layer getLayer() {
+        return Layer.TRANSLUCENT;
     }
 }

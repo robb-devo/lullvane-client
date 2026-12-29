@@ -1,8 +1,8 @@
 package com.lullvane.client.gui;
 
+import com.lullvane.client.LullvaneClient;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.lullvane.client.LullvaneClient;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.client.Minecraft;

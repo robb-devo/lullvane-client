@@ -1,23 +1,26 @@
 package com.lullvane.client.menu;
 
-import com.google.gson.JsonParseException;
 import com.lullvane.client.LullvaneClient;
 import com.lullvane.client.network.AreaClickPayload;
 import com.lullvane.client.network.AreasPayload;
 import com.lullvane.client.network.HotspotsPayload;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.Util;
+import net.minecraft.world.inventory.ContainerInput;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -34,6 +37,9 @@ public final class MenuAreas {
     private static final long PENDING_MILLIS = 1000;
     private static final int NO_CONTAINER = -1;
     private static final int NO_BUTTON = -1;
+    /** What the server calls the two buttons. Minecraft has other numbers for them. */
+    private static final int LEFT = 0;
+    private static final int RIGHT = 1;
 
     private static List<MenuSpot> hotspots = List.of();
     private static int hotspotContainer = NO_CONTAINER;
@@ -66,7 +72,7 @@ public final class MenuAreas {
         hotspots = payload.hotspots().stream()
             .map(hotspot -> MenuSpot.onSlot(hotspot.slot(), hotspot.area(), hotspot.glow()))
             .toList();
-        if (minecraft.screen instanceof AbstractContainerScreen<?> menu) {
+        if (minecraft.gui.screen() instanceof AbstractContainerScreen<?> menu) {
             hotspotContainer = menu.getMenu().containerId;
         } else {
             hotspotContainer = NO_CONTAINER;
@@ -88,7 +94,8 @@ public final class MenuAreas {
             return null;
         }
         try {
-            return Component.Serializer.fromJson(json, registries);
+            return ComponentSerialization.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, registries), JsonParser.parseString(json))
+                .getOrThrow(JsonParseException::new);
         } catch (JsonParseException e) {
             LullvaneClient.LOGGER.debug("The server sent a tooltip that is none: {}", json, e);
             return null;
@@ -110,14 +117,14 @@ public final class MenuAreas {
             areaContainer = NO_CONTAINER;
         }
         pressed = NO_BUTTON;
-        ScreenEvents.afterRender(menu).register((screen, graphics, mouseX, mouseY, partialTick) -> {
-            MenuSpot spot = find(menu, mouseX, mouseY);
+        ScreenEvents.afterForeground(menu).register((screen, graphics) -> {
+            MenuSpot spot = find(menu, graphics.mouseX(), graphics.mouseY());
             if (spot != null) {
-                spot.render(graphics, menu, mouseX, mouseY);
+                spot.render(graphics, menu);
             }
         });
-        ScreenMouseEvents.allowMouseClick(menu).register((screen, mouseX, mouseY, button) -> !click(menu, mouseX, mouseY, button));
-        ScreenMouseEvents.allowMouseRelease(menu).register((screen, mouseX, mouseY, button) -> !release(button));
+        ScreenMouseEvents.allowMouseClick(menu).register((screen, event) -> !click(menu, event));
+        ScreenMouseEvents.allowMouseRelease(menu).register((screen, event) -> !release(event.button()));
     }
 
     @Nullable
@@ -142,19 +149,19 @@ public final class MenuAreas {
         return null;
     }
 
-    private static boolean click(AbstractContainerScreen<?> menu, double mouseX, double mouseY, int button) {
-        MenuSpot spot = button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? find(menu, mouseX, mouseY) : null;
-        if (spot == null || spot.isSlot() && button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+    private static boolean click(AbstractContainerScreen<?> menu, MouseButtonEvent event) {
+        MenuSpot spot = event.isLeftMouse() || event.isRightMouse() ? find(menu, event.x(), event.y()) : null;
+        if (spot == null || spot.isSlot() && !event.isLeftMouse()) {
             return false;
         }
         Minecraft minecraft = Minecraft.getInstance();
         int containerId = menu.getMenu().containerId;
         if (spot.isSlot()) {
-            minecraft.gameMode.handleInventoryMouseClick(containerId, spot.id(), button, ClickType.PICKUP, minecraft.player);
+            minecraft.gameMode.handleContainerInput(containerId, spot.id(), LEFT, ContainerInput.PICKUP, minecraft.player);
         } else if (menu.getMenu().getCarried().isEmpty() && ClientPlayNetworking.canSend(AreaClickPayload.TYPE)) {
-            ClientPlayNetworking.send(new AreaClickPayload(containerId, spot.id(), button, Screen.hasShiftDown()));
+            ClientPlayNetworking.send(new AreaClickPayload(containerId, spot.id(), event.isLeftMouse() ? LEFT : RIGHT, event.hasShiftDown()));
         }
-        pressed = button;
+        pressed = event.button();
         return true;
     }
 

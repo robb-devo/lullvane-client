@@ -3,16 +3,14 @@ package com.lullvane.client.snow;
 import com.lullvane.client.LullvaneClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.Identifier;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /** Snow in the air: a haze that hangs for a moment, and crumbs that fall back. */
 final class Powder {
-    private static final Identifier ATLAS = Identifier.withDefaultNamespace("textures/atlas/particles.png");
     private static final int PUFFS = 3;
     private static final int CRUMBS = 2;
     /** New ones in a tick, however many run and fight. They live for a second at the most. */
@@ -73,7 +71,7 @@ final class Powder {
     }
 
     private static int amount(double wanted) {
-        return Mth.clamp((int) (wanted + RANDOM.nextDouble()), 0, left);
+        return Math.clamp((int) (wanted + RANDOM.nextDouble()), 0, left);
     }
 
     private static Vec3 scatter(double most) {
@@ -83,8 +81,7 @@ final class Powder {
     private static void add(ClientLevel level, Vec3 place, double around, Vec3 way, double weight, boolean puff) {
         left--;
         String name = puff ? "snow_puff_" + RANDOM.nextInt(PUFFS) : "snow_crumb_" + RANDOM.nextInt(CRUMBS);
-        TextureAtlas atlas = (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(ATLAS);
-        TextureAtlasSprite sprite = atlas.getSprite(LullvaneClient.id(name));
+        TextureAtlasSprite sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES).getSprite(LullvaneClient.id(name));
         Vec3 from = place.add(scatter(around));
         Minecraft.getInstance().particleEngine.add(new PowderParticle(level, from, way, sprite, puff, (float) Math.sqrt(weight)));
     }

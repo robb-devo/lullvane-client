@@ -5,10 +5,12 @@ import com.lullvane.client.render.CameraShake;
 import com.lullvane.client.render.IdleCamera;
 import com.lullvane.client.render.RiddenSaddle;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -22,13 +24,17 @@ abstract class CameraMixin {
     @Shadow
     private boolean detached;
     @Shadow
-    private float partialTickTime;
-    @Shadow
     private Vec3 position;
     @Shadow
     private float xRot;
     @Shadow
     private float yRot;
+
+    /** Of this frame. Minecraft sets its own only after the first turn of the camera. */
+    @Unique
+    private boolean lullvane$detached;
+    @Unique
+    private float lullvane$partialTick;
 
     @Shadow
     protected abstract void move(float forwards, float up, float left);
@@ -39,21 +45,28 @@ abstract class CameraMixin {
     @Shadow
     protected abstract void setPosition(Vec3 position);
 
-    @ModifyArg(method = "setRotation", index = 2,
-        at = @At(value = "INVOKE", target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;", remap = false))
-    private float lullvane$rollView(float roll) {
-        float shaken = roll + CameraShake.roll();
-        if (detached || entity == null || !LullvaneConfig.get().mountRollView) {
-            return shaken;
-        }
-        return shaken + RiddenSaddle.viewRoll(entity, partialTickTime);
+    @Inject(method = "alignWithEntity", at = @At("HEAD"))
+    private void lullvane$begin(float partialTick, CallbackInfo callback) {
+        lullvane$partialTick = partialTick;
+        lullvane$detached = !Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 
-    @Inject(method = "setup", at = @At("TAIL"))
-    private void lullvane$move(CallbackInfo callback) {
-        IdleCamera.View view = IdleCamera.view(entity, position, yRot, xRot, detached, partialTickTime);
+    @ModifyArg(method = "setRotation", index = 2,
+        at = @At(value = "INVOKE", target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;"))
+    private float lullvane$rollView(float roll) {
+        float shaken = roll + CameraShake.roll();
+        if (lullvane$detached || entity == null || !LullvaneConfig.get().mountRollView) {
+            return shaken;
+        }
+        return shaken + RiddenSaddle.viewRoll(entity, lullvane$partialTick);
+    }
+
+    @Inject(method = "alignWithEntity", at = @At("TAIL"))
+    private void lullvane$move(float partialTick, CallbackInfo callback) {
+        IdleCamera.View view = IdleCamera.view(entity, position, yRot, xRot, detached, partialTick);
         if (view != null) {
             detached = view.detached();
+            lullvane$detached = detached;
             setRotation(view.yaw(), view.pitch());
             setPosition(view.position());
         }

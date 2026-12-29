@@ -6,12 +6,12 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.util.Util;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -135,7 +135,7 @@ public final class IdleCamera {
     private static boolean mayGoOn(Minecraft minecraft) {
         return minecraft.player != null && minecraft.player == player && minecraft.getCameraEntity() == player
             && LullvaneConfig.get().idleCamera
-            && (minecraft.screen == null || minecraft.screen instanceof PauseScreen)
+            && (minecraft.gui.screen() == null || minecraft.gui.screen() instanceof PauseScreen)
             && minecraft.options.getCameraType() == type
             && player.isAlive() && player.hurtTime == 0 && !player.isSleeping() && !player.isUsingItem()
             && player.getVehicle() == vehicle && player.position().distanceToSqr(stood) < MOVED * MOVED;
@@ -149,7 +149,7 @@ public final class IdleCamera {
 
     /** The player is back: a key, a click or the mouse. */
     public static void wake() {
-        if (!isOn() || Minecraft.getInstance().screen != null) {
+        if (!isOn() || Minecraft.getInstance().gui.screen() != null) {
             return;
         }
         if (state == State.STARTING) {

@@ -22,15 +22,14 @@ final class PluginTags {
 
     /** Zero for an item without the tag. */
     static float number(ItemStack item, String tag) {
-        return of(item).getFloat(tag);
+        return of(item).getFloatOr(tag, 0.0F);
     }
 
     /**
      * The tags themselves and no copy of them: riders and armour are asked for theirs in every frame, and nothing here
      * writes to them.
      */
-    @SuppressWarnings("deprecation")
     private static CompoundTag of(ItemStack item) {
-        return item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe().getCompound(KEY);
+        return item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).tag.getCompoundOrEmpty(KEY);
     }
 }

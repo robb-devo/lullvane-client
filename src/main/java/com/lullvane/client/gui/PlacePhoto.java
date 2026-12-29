@@ -1,12 +1,12 @@
 package com.lullvane.client.gui;
 
 import com.lullvane.client.LullvaneClient;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;

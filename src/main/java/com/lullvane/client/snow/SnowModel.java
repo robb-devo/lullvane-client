@@ -1,26 +1,23 @@
 package com.lullvane.client.snow;
 
-import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
-import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
-import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Supplier;
+import java.util.function.Predicate;
 
 /**
  * The pack's model of a block of snow. Where nobody has walked it is drawn as it is. Where there are tracks the block gets a
  * surface of its own, built into the world like any other block, so that light, shadows and shader packs treat it as one.
  */
-final class SnowModel extends ForwardingBakedModel {
+final class SnowModel extends WrapperBlockStateModel {
     private static final float PIXEL = 1F / SnowLook.SIZE;
     /** The darker sides of the pack's own snow. */
     private static final float SIDE = 0.93F;
@@ -29,8 +26,8 @@ final class SnowModel extends ForwardingBakedModel {
     @Nullable
     private final SnowLook look;
 
-    SnowModel(BakedModel model) {
-        wrapped = model;
+    SnowModel(BlockStateModel model) {
+        super(model);
         look = SnowLook.read(model);
     }
 
@@ -39,15 +36,18 @@ final class SnowModel extends ForwardingBakedModel {
         return look;
     }
 
+    /** Null says that no two blocks need look the same. */
     @Override
-    public boolean isVanillaAdapter() {
-        return look == null && super.isVanillaAdapter();
+    @Nullable
+    public Object createGeometryKey(BlockAndTintGetter view, BlockPos block, BlockState state, RandomSource random) {
+        return look == null ? super.createGeometryKey(view, block, state, random) : null;
     }
 
     @Override
-    public void emitBlockQuads(BlockAndTintGetter view, BlockState state, BlockPos block, Supplier<RandomSource> random, RenderContext context) {
+    public void emitQuads(QuadEmitter quads, BlockAndTintGetter view, BlockPos block, BlockState state, RandomSource random,
+                          Predicate<@Nullable Direction> hidden) {
         if (look == null || !DeepSnow.isOn() || !look.trodden() && DeepSnow.track(block) == null) {
-            super.emitBlockQuads(view, state, block, random, context);
+            super.emitQuads(quads, view, block, state, random, hidden);
             return;
         }
         SnowSurface surface = new SnowSurface(new SnowSurface.Surroundings() {
@@ -63,8 +63,6 @@ final class SnowModel extends ForwardingBakedModel {
                 return DeepSnow.track(block.offset(x, 0, z));
             }
         });
-        QuadEmitter quads = context.getEmitter();
-        RenderMaterial material = RendererAccess.INSTANCE.getRenderer().materialFinder().disableDiffuse(true).find();
         SmoothLight light = SmoothLight.of(view, block);
         surface.pieces((x, z, size) -> {
             // A piece is two triangles, split from the first corner to the third: along the slope, or it would be folded across
@@ -74,11 +72,11 @@ final class SnowModel extends ForwardingBakedModel {
             corner(quads, turn + 1 & 3, surface, light, x, z + size);
             corner(quads, turn + 2 & 3, surface, light, x + size, z + size);
             corner(quads, turn + 3 & 3, surface, light, x + size, z);
-            finish(quads, material);
+            finish(quads);
         });
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (surface.showsSide(side.getStepX(), side.getStepZ())) {
-                side(quads, material, surface, side);
+                side(quads, surface, side);
             }
         }
     }
@@ -104,13 +102,14 @@ final class SnowModel extends ForwardingBakedModel {
         quads.color(index, 0xFF000000 | red << 16 | green << 8 | blue);
     }
 
-    private static void finish(QuadEmitter quads, RenderMaterial material) {
-        quads.material(material);
+    /** As bright as a level sheet: every shade is painted on. */
+    private static void finish(QuadEmitter quads) {
+        quads.shadeDirectionOverride(Direction.UP);
         quads.emit();
     }
 
     /** From the surface down to the ground. */
-    private void side(QuadEmitter quads, RenderMaterial material, SnowSurface surface, Direction side) {
+    private void side(QuadEmitter quads, SnowSurface surface, Direction side) {
         boolean alongX = side.getStepX() == 0;
         int at = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? SnowLook.SIZE : 0;
         // Seen from outside the first corner is on the left
@@ -126,7 +125,7 @@ final class SnowModel extends ForwardingBakedModel {
             sideCorner(quads, 2, alongX, at, right, 0, shade);
             sideCorner(quads, 3, alongX, at, right, rightHeight, shade);
             quads.cullFace(side);
-            finish(quads, material);
+            finish(quads);
         }
     }
 

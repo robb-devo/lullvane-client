@@ -23,8 +23,8 @@ public final class OptionalMods {
         return (Screen) IrisApi.getInstance().openMainIrisScreenObj(parent);
     }
 
-    /** Whether the world is being drawn as the sun sees it, only for the shadows of a shader pack. */
-    public static boolean isRenderingShadows() {
-        return IrisApi.getInstance().isRenderingShadowPass();
+    /** Whether a shader pack draws the world, and not as the sun sees it, which is only for its shadows. */
+    public static boolean isShaderPackDrawingWorld() {
+        return IrisApi.getInstance().isShaderPackInUse() && !IrisApi.getInstance().isRenderingShadowPass();
     }
 }

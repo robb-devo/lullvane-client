@@ -9,6 +9,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,7 +36,7 @@ final class Walkers {
         private boolean left;
         private double falling;
         private boolean onGround = true;
-        private int swing;
+        private LivingEntity.@Nullable SwingDescription swing;
         private int hurt;
         private int seen;
 
@@ -63,7 +64,7 @@ final class Walkers {
 
     void tick(Minecraft minecraft, ClientLevel level) {
         now++;
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = minecraft.gameRenderer.mainCamera().position();
         int count = 0;
         for (Entity entity : level.entitiesForRendering()) {
             if (count < MOST && entity instanceof LivingEntity living && leavesTracks(living) && living.distanceToSqr(camera) < SIGHT * SIGHT) {
@@ -93,8 +94,9 @@ final class Walkers {
         if (walker.onGround) {
             walker.falling = 0;
         }
-        int swing = entity.swinging ? entity.swingTime + 1 : 0;
-        boolean strikes = swing > 0 && (walker.swing == 0 || swing < walker.swing) && !entity.getMainHandItem().isEmpty();
+        // Every blow has a description of its own
+        LivingEntity.SwingDescription swing = entity.getCurrentSwing();
+        boolean strikes = swing != null && swing != walker.swing && !entity.getMainHandItem().isEmpty();
         walker.swing = swing;
         boolean hurt = entity.hurtTime > walker.hurt;
         walker.hurt = entity.hurtTime;

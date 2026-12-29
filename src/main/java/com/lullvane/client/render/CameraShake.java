@@ -5,8 +5,8 @@ import com.lullvane.client.network.EffectPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.util.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 /**
  * A short tremble of the camera when something heavy comes down near the player. The view only rolls and bobs: it never turns
@@ -42,8 +42,8 @@ public final class CameraShake {
     private static void shake(float newStrength, int ticks) {
         // A weaker one does not calm down a stronger one that is still going on.
         if (LullvaneConfig.get().cameraShake && newStrength > left()) {
-            strength = Mth.clamp(newStrength, 0.0F, 1.0F);
-            length = Mth.clamp(ticks * MILLIS_PER_TICK, 0, MAX_MILLIS);
+            strength = Math.clamp(newStrength, 0.0F, 1.0F);
+            length = Math.clamp(ticks * MILLIS_PER_TICK, 0, MAX_MILLIS);
             start = Util.getMillis();
         }
     }

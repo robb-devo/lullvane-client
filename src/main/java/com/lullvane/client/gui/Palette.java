@@ -34,6 +34,6 @@ public final class Palette {
     }
 
     public static int mix(float amount, int from, int to) {
-        return ARGB.lerp(Math.clamp(amount, 0, 1), from, to);
+        return ARGB.srgbLerp(Math.clamp(amount, 0, 1), from, to);
     }
 }

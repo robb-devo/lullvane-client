@@ -33,7 +33,7 @@ public final class MenuScreens {
     }
 
     /** Lullvane's own screens move, so they may be as smooth as the display allows, within the player's limit. */
-    public static int framerateLimit(Minecraft minecraft, int limit) {
-        return minecraft.gui.screen() instanceof PixelScreen ? Math.max(limit, minecraft.getWindow().getFramerateLimit()) : limit;
+    public static boolean isSmooth() {
+        return Minecraft.getInstance().gui.screen() instanceof PixelScreen;
     }
 }

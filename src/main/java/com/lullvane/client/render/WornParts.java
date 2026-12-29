@@ -26,7 +26,7 @@ public final class WornParts {
 
     /** Who wears the parts on this stand. */
     @Nullable
-    public static AbstractClientPlayer wearer(ArmorStand stand) {
+    private static AbstractClientPlayer wearer(ArmorStand stand) {
         if (!stand.isMarker() || !(stand.getVehicle() instanceof AbstractClientPlayer player)) {
             return null;
         }
@@ -34,7 +34,7 @@ public final class WornParts {
     }
 
     /** The way Minecraft turns this player's body in the frame it draws. */
-    public static float bodyYaw(AbstractClientPlayer player, float partialTick) {
+    private static float bodyYaw(AbstractClientPlayer player, float partialTick) {
         float body = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
         if (!(player.getVehicle() instanceof LivingEntity mount)) {
             return body;
@@ -45,15 +45,32 @@ public final class WornParts {
 
     /** A rider looks along with the mount and turns a little further when the head looks far aside. */
     static float ridingBodyYaw(float mount, float head) {
-        float aside = Mth.clamp(Mth.wrapDegrees(head - mount), -MAX_HEAD_TURN, MAX_HEAD_TURN);
+        float aside = Math.clamp(Mth.wrapDegrees(head - mount), -MAX_HEAD_TURN, MAX_HEAD_TURN);
         return head - aside + (Math.abs(aside) > FREE_HEAD_TURN ? aside * BODY_SHARE : 0.0F);
     }
 
-    /** Takes the parts along when their wearer leans or rolls with a saddle. The pose has its origin at the stand's feet. */
-    public static void follow(ArmorStand stand, AbstractClientPlayer wearer, PoseStack pose, float scale, float partialTick) {
-        Vec3 feet = wearer.getPosition(partialTick).subtract(stand.getPosition(partialTick)).scale(1.0 / scale);
-        pose.translate(feet.x, feet.y, feet.z);
-        RiddenSaddle.follow(wearer, pose, scale, partialTick);
-        pose.translate(-feet.x, -feet.y, -feet.z);
+    /** How the parts hang on their wearer in the frame Minecraft draws, or null when this stand carries none. */
+    @Nullable
+    public static Hold hold(ArmorStand stand, float partialTick) {
+        AbstractClientPlayer wearer = wearer(stand);
+        return wearer == null ? null : new Hold(bodyYaw(wearer, partialTick),
+            wearer.getPosition(partialTick).subtract(stand.getPosition(partialTick)), RiddenSaddle.seat(wearer, partialTick));
+    }
+
+    /**
+     * @param bodyYaw the way the wearer's body is turned
+     * @param feet    from the stand's feet to the wearer's
+     * @param seat    how the wearer sits, or null when they don't
+     */
+    public record Hold(float bodyYaw, Vec3 feet, RiddenSaddle.@Nullable Seat seat) {
+        /** Takes the parts along when their wearer leans or rolls with a saddle. The pose has its origin at the stand's feet. */
+        public void apply(PoseStack pose, float scale) {
+            if (seat != null) {
+                Vec3 feet = this.feet.scale(1.0 / scale);
+                pose.translate(feet.x, feet.y, feet.z);
+                seat.apply(pose, scale);
+                pose.translate(-feet.x, -feet.y, -feet.z);
+            }
+        }
     }
 }

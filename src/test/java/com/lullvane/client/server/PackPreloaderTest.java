@@ -1,6 +1,6 @@
 package com.lullvane.client.server;
 
-import net.minecraft.server.packs.DownloadQueue;
+import net.minecraft.client.resources.server.DownloadQueue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

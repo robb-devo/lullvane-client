@@ -4,6 +4,7 @@ import com.lullvane.client.render.IdleCamera;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,9 +20,9 @@ abstract class KeyboardHandlerMixin {
     private Minecraft minecraft;
 
     @Inject(method = "keyPress", at = @At("HEAD"))
-    private void lullvane$wake(long window, int key, int scanCode, int action, int modifiers, CallbackInfo callback) {
-        if (action == InputConstants.PRESS && key != InputConstants.UNKNOWN.getValue() && window == minecraft.getWindow().getWindow()
-            && !minecraft.options.keyScreenshot.matches(key, scanCode)) {
+    private void lullvane$wake(long window, int action, KeyEvent event, CallbackInfo callback) {
+        if (action == InputConstants.PRESS && event.key() != InputConstants.UNKNOWN.getValue() && window == minecraft.getWindow().handle()
+            && !minecraft.options.keyScreenshot.matches(event)) {
             IdleCamera.wake();
         }
     }

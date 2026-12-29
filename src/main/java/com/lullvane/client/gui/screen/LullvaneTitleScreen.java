@@ -15,8 +15,8 @@ import com.lullvane.client.integration.OptionalMods;
 import com.lullvane.client.server.LullvaneServer;
 import com.lullvane.client.server.ServerStatusMonitor;
 import com.mojang.authlib.minecraft.BanDetails;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,8 +28,10 @@ import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -95,8 +97,8 @@ public final class LullvaneTitleScreen extends PixelScreen {
         int right = width - edge / 2;
         right = addLink(right, edge / 2, Component.translatable("options.language.title"),
             () -> minecraft.gui.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
-        right = addLink(right, edge / 2, Component.literal("lullvane.com"), () -> Util.getPlatform().openUri(LullvaneServer.WEBSITE));
-        addLink(right, edge / 2, Component.literal("Discord"), () -> Util.getPlatform().openUri(LullvaneServer.DISCORD));
+        right = addLink(right, edge / 2, Component.literal("lullvane.com"), () -> Blaze3D.openUri(URI.create(LullvaneServer.WEBSITE)));
+        addLink(right, edge / 2, Component.literal("Discord"), () -> Blaze3D.openUri(URI.create(LullvaneServer.DISCORD)));
         addLink(width - edge / 2, height - edge / 2 - WindowPixels.px(LINK_HEIGHT), Component.translatable("title.credits"),
             () -> minecraft.gui.setScreen(new CreditsAndAttributionScreen(this)));
 

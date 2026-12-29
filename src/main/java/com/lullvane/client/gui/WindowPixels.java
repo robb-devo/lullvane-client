@@ -74,11 +74,11 @@ public final class WindowPixels {
     /** The mouse, exact to the pixel. What Minecraft hands to a screen is rounded to GUI units. */
     public static int mouseX() {
         MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-        return Mth.floor(mouse.xpos() * window().getWidth() / window().getScreenWidth());
+        return Mth.floor(fromGuiX(mouse.getScaledXPos(window())));
     }
 
     public static int mouseY() {
         MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-        return Mth.floor(mouse.ypos() * window().getHeight() / window().getScreenHeight());
+        return Mth.floor(fromGuiY(mouse.getScaledYPos(window())));
     }
 }

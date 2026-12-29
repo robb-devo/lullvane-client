@@ -1,15 +1,18 @@
 package com.lullvane.client.snow;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,11 +30,10 @@ record SnowLook(float[] heights, boolean trodden, TextureAtlasSprite sprite) {
     private static final String TRODDEN = FOLDER + "floor";
     /** Less than this is powder on a street: it flies, but nothing leaves a track in it. */
     private static final float DEEP = 3;
-    private static final int VERTEX = 8;
     private static final float ROUNDING = 1.0E-3F;
 
-    static boolean isSnow(BakedModel model) {
-        return model.getParticleIcon().contents().name().getPath().startsWith(FOLDER);
+    static boolean isSnow(BlockStateModel model) {
+        return model.particleMaterial().sprite().contents().name().getPath().startsWith(FOLDER);
     }
 
     /** What lies in this block, or null for anything but deep snow. */
@@ -41,21 +43,27 @@ record SnowLook(float[] heights, boolean trodden, TextureAtlasSprite sprite) {
         if (state.isAir() || state.canOcclude() || state.getBlock() instanceof LeavesBlock) {
             return null;
         }
-        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state) instanceof SnowModel model ? model.look() : null;
+        return modelOf(state) instanceof SnowModel model ? model.look() : null;
+    }
+
+    static BlockStateModel modelOf(BlockState state) {
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
     }
 
     /** Null when tracks can't be pressed into it: too thin, or it hangs out of its block. */
     @Nullable
-    static SnowLook read(BakedModel model) {
+    static SnowLook read(BlockStateModel model) {
         float[] heights = new float[SIZE * SIZE];
         boolean trodden = false;
-        for (int side = -1; side < 6; side++) {
-            Direction direction = side < 0 ? null : Direction.from3DDataValue(side);
-            List<BakedQuad> quads = model.getQuads(null, direction, RandomSource.create(42));
-            for (BakedQuad quad : quads) {
-                trodden |= quad.getSprite().contents().name().getPath().equals(TRODDEN);
-                if (!addTop(heights, quad.getVertices())) {
-                    return null;
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(42), parts);
+        for (BlockStateModelPart part : parts) {
+            for (int side = -1; side < 6; side++) {
+                for (BakedQuad quad : part.getQuads(side < 0 ? null : Direction.from3DDataValue(side))) {
+                    trodden |= quad.materialInfo().sprite().contents().name().getPath().equals(TRODDEN);
+                    if (!addTop(heights, quad.position0(), quad.position1(), quad.position2(), quad.position3())) {
+                        return null;
+                    }
                 }
             }
         }
@@ -63,18 +71,18 @@ record SnowLook(float[] heights, boolean trodden, TextureAtlasSprite sprite) {
         for (float height : heights) {
             highest = Math.max(highest, height);
         }
-        return highest < DEEP && !trodden ? null : new SnowLook(heights, trodden, model.getParticleIcon());
+        return highest < DEEP && !trodden ? null : new SnowLook(heights, trodden, model.particleMaterial().sprite());
     }
 
     /** Lays a level face over the columns it covers. False when it is not inside the block. */
-    static boolean addTop(float[] heights, int[] vertices) {
+    static boolean addTop(float[] heights, Vector3fc... corners) {
         float[] low = new float[3];
         float[] high = new float[3];
         Arrays.fill(low, Float.MAX_VALUE);
         Arrays.fill(high, -Float.MAX_VALUE);
-        for (int i = 0; i < 4; i++) {
+        for (Vector3fc corner : corners) {
             for (int axis = 0; axis < 3; axis++) {
-                float value = Float.intBitsToFloat(vertices[i * VERTEX + axis]);
+                float value = corner.get(axis);
                 low[axis] = Math.min(low[axis], value);
                 high[axis] = Math.max(high[axis], value);
             }

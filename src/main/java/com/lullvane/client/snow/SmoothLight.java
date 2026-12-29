@@ -1,11 +1,11 @@
 package com.lullvane.client.snow;
 
-import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.BlockAndTintGetter;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,7 +23,7 @@ final class SmoothLight {
     private SmoothLight(BlockAndTintGetter view, BlockPos block) {
         int[] lights = new int[9];
         for (int i = 0; i < lights.length; i++) {
-            lights[i] = LevelRenderer.getLightColor(view, block.offset(i % 3 - 1, 0, i / 3 - 1));
+            lights[i] = LightCoordsUtil.getLightCoords(view, block.offset(i % 3 - 1, 0, i / 3 - 1));
         }
         for (int corner = 0; corner < 4; corner++) {
             int first = corner / 2 * 3 + corner % 2;

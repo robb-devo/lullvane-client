@@ -10,7 +10,6 @@ import com.lullvane.client.gui.Wordmark;
 import com.lullvane.client.gui.screen.LullvaneTitleScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 

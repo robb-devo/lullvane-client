@@ -1,18 +1,18 @@
 package com.lullvane.client.server;
 
-import com.google.common.hash.HashCode;
-import com.google.common.hash.HashFunction;
-import com.google.common.hash.Hashing;
 import com.lullvane.client.LullvaneClient;
 import com.lullvane.client.config.LullvaneConfig;
 import com.lullvane.client.gui.screen.LullvaneTitleScreen;
+import com.google.common.hash.HashCode;
+import com.google.common.hash.HashFunction;
+import com.google.common.hash.Hashing;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.server.packs.DownloadQueue;
+import net.minecraft.client.resources.server.DownloadQueue;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.util.Util;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
