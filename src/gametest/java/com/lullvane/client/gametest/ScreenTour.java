@@ -30,11 +30,12 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
@@ -46,17 +47,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -69,7 +69,6 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -81,6 +80,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -142,7 +142,7 @@ public final class ScreenTour implements ClientModInitializer {
     }
 
     private static void firstStart(TestClient client) throws InterruptedException {
-        client.waitUntil("the loading screen", minecraft -> minecraft.getOverlay() != null);
+        client.waitUntil("the loading screen", minecraft -> minecraft.gui.overlay() != null);
         client.sleep(2500);
         client.picture("start");
         // A modpack can have answered this one for the player
@@ -208,7 +208,7 @@ public final class ScreenTour implements ClientModInitializer {
             minecraft.getLanguageManager().onResourceManagerReload(minecraft.getResourceManager());
         });
         for (LullvaneSettingsScreen.Page page : LullvaneSettingsScreen.Page.values()) {
-            client.run(minecraft -> ((LullvaneSettingsScreen) minecraft.screen).open(page));
+            client.run(minecraft -> ((LullvaneSettingsScreen) minecraft.gui.screen()).open(page));
             client.settle();
             client.picture("german_" + page.name().toLowerCase(Locale.ROOT));
         }
@@ -276,17 +276,17 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitForScreen(LullvaneTitleScreen.class);
 
         connect(client, "play.lullvane.com.example.org");
-        check(client.ask(minecraft -> JoinScreens.layerOf(minecraft.screen) == null), "Our photo on the way to another server");
+        check(client.ask(minecraft -> JoinScreens.layerOf(minecraft.gui.screen()) == null), "Our photo on the way to another server");
         client.picture("connecting_elsewhere");
         client.click("gui.cancel");
         client.waitForScreen(LullvaneTitleScreen.class);
         connect(client, "lullvane.com");
-        check(client.ask(minecraft -> JoinScreens.layerOf(minecraft.screen) != null), "No photo on the way to lullvane.com");
+        check(client.ask(minecraft -> JoinScreens.layerOf(minecraft.gui.screen()) != null), "No photo on the way to lullvane.com");
         client.picture("connecting_short_address");
         client.click("gui.cancel");
         client.waitForScreen(LullvaneTitleScreen.class);
 
-        client.show(minecraft -> new ReceivingLevelScreen(() -> false, ReceivingLevelScreen.Reason.OTHER));
+        client.show(minecraft -> new LevelLoadingScreen(new LevelLoadTracker(), LevelLoadingScreen.Reason.OTHER));
         client.picture("terrain");
         client.show(minecraft -> lost("multiplayer.disconnect.server_shutdown"));
         client.picture("lost");
@@ -295,7 +295,7 @@ public final class ScreenTour implements ClientModInitializer {
         for (int i = 1; i <= 6; i++) {
             // Long enough for a new trip, and with it a new photo
             client.sleep(5500);
-            client.show(minecraft -> new ReceivingLevelScreen(() -> false, ReceivingLevelScreen.Reason.OTHER));
+            client.show(minecraft -> new LevelLoadingScreen(new LevelLoadTracker(), LevelLoadingScreen.Reason.OTHER));
             client.picture("place_" + i);
             client.show(minecraft -> new TitleScreen());
         }
@@ -317,8 +317,8 @@ public final class ScreenTour implements ClientModInitializer {
     private void world(TestClient client) throws InterruptedException {
         Map<String, String> shaders = shaderSettings();
         client.run(ScreenTour::createWorld);
-        client.waitUntil("the world", minecraft -> minecraft.player != null && minecraft.screen == null && minecraft.getOverlay() == null);
-        client.run(minecraft -> minecraft.options.hideGui = true);
+        client.waitUntil("the world", minecraft -> minecraft.player != null && minecraft.gui.screen() == null && minecraft.gui.overlay() == null);
+        client.run(minecraft -> hideHud(minecraft, true));
         client.sleep(8000);
         client.picture("world");
         for (GraphicsProfile profile : GraphicsProfile.values()) {
@@ -342,6 +342,12 @@ public final class ScreenTour implements ClientModInitializer {
         area(client);
     }
 
+    private static void hideHud(Minecraft minecraft, boolean hidden) {
+        if (minecraft.gui.hud.isHidden() != hidden) {
+            minecraft.gui.hud.toggle();
+        }
+    }
+
     private static void send(Minecraft minecraft, CustomPacketPayload payload) {
         minecraft.getSingleplayerServer().execute(() ->
             ServerPlayNetworking.send(minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), payload));
@@ -359,14 +365,14 @@ public final class ScreenTour implements ClientModInitializer {
     }
 
     private static double cameraRoll(Minecraft minecraft) {
-        Quaternionf rotation = minecraft.gameRenderer.getMainCamera().rotation();
+        Quaternionf rotation = minecraft.gameRenderer.mainCamera().rotation();
         return Math.abs(rotation.transformUnit(new Vector3f(1, 0, 0)).y);
     }
 
     /** Out of the eyes, round the player, and back at the first key, or at once when the player is hurt or the server says so. */
     private void idleCamera(TestClient client) throws InterruptedException {
         client.run(minecraft -> {
-            minecraft.options.hideGui = false;
+            hideHud(minecraft, false);
             minecraft.player.setXRot(10);
         });
         client.settle();
@@ -379,13 +385,13 @@ public final class ScreenTour implements ClientModInitializer {
         client.sleep(8000);
         client.picture("idle_round");
         check(client.ask(ScreenTour::cameraDistance) > 1.5, "The camera is still near the eyes");
-        check(client.ask(minecraft -> minecraft.gameRenderer.getMainCamera().isDetached()), "The player is not drawn");
-        client.key(GLFW.GLFW_KEY_F2, true);
-        client.key(GLFW.GLFW_KEY_F2, false);
+        check(client.ask(minecraft -> minecraft.gameRenderer.mainCamera().isDetached()), "The player is not drawn");
+        client.key(InputConstants.KEY_F2, true);
+        client.key(InputConstants.KEY_F2, false);
         check(client.ask(minecraft -> IdleCamera.isOn()), "A screenshot has ended it");
 
-        client.key(GLFW.GLFW_KEY_X, true);
-        client.key(GLFW.GLFW_KEY_X, false);
+        client.key(InputConstants.KEY_X, true);
+        client.key(InputConstants.KEY_X, false);
         client.sleep(1500);
         checkOwnView(client, "a key");
         check(new IdleCameraPayload(false).equals(receivedIdle), "The server does not know that the player is back");
@@ -418,12 +424,12 @@ public final class ScreenTour implements ClientModInitializer {
     }
 
     private static double cameraDistance(Minecraft minecraft) {
-        return minecraft.gameRenderer.getMainCamera().getPosition().distanceTo(minecraft.player.getEyePosition());
+        return minecraft.gameRenderer.mainCamera().position().distanceTo(minecraft.player.getEyePosition());
     }
 
     private static void checkOwnView(TestClient client, String reason) {
         check(client.ask(minecraft -> !IdleCamera.hidesHand() && cameraDistance(minecraft) < 0.05
-            && !minecraft.gameRenderer.getMainCamera().isDetached()), "The player does not have their own view back after " + reason);
+            && !minecraft.gameRenderer.mainCamera().isDetached()), "The player does not have their own view back after " + reason);
     }
 
     /** Silence in the open, an answer in a hall of stone, and silence again when the hall is gone or the switch is off. */
@@ -457,7 +463,7 @@ public final class ScreenTour implements ClientModInitializer {
             for (BlockPos block : BlockPos.betweenClosed(middle.offset(-10, 0, -10), middle.offset(10, 10, 10))) {
                 if (Math.abs(block.getX() - middle.getX()) == 10 || Math.abs(block.getZ() - middle.getZ()) == 10
                     || block.getY() - middle.getY() == 10) {
-                    player.serverLevel().setBlockAndUpdate(block, wall);
+                    player.level().setBlockAndUpdate(block, wall);
                 }
             }
         });
@@ -468,7 +474,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> snowField(minecraft)));
         client.sleep(3000);
         check(client.ask(minecraft -> DeepSnow.trackedBlocks()) == 0, "Tracks before anybody has walked");
-        client.run(minecraft -> minecraft.options.hideGui = true);
+        client.run(minecraft -> hideHud(minecraft, true));
         client.picture("snow_untouched");
         walk(client, -90, 1200, false);
         walk(client, 180, 700, true);
@@ -476,7 +482,7 @@ public final class ScreenTour implements ClientModInitializer {
         walk(client, 90, 1500, true);
         client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> {
             ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
-            player.teleportTo(player.serverLevel(), player.getX(), player.getY() + 6, player.getZ(), 0, 40);
+            player.teleportTo(player.level(), player.getX(), player.getY() + 6, player.getZ(), Set.of(), 0, 40, true);
         }));
         client.waitUntil("the ground", minecraft -> !minecraft.player.onGround());
         client.waitUntil("the landing", minecraft -> minecraft.player.onGround());
@@ -503,7 +509,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.run(minecraft -> {
             LullvaneConfig.get().deepSnow = true;
             minecraft.player.getAbilities().flying = false;
-            minecraft.options.hideGui = false;
+            hideHud(minecraft, false);
         });
         client.settle();
     }
@@ -534,7 +540,7 @@ public final class ScreenTour implements ClientModInitializer {
                 Block snow = block.getZ() == middle.getZ() + 4 ? Blocks.ACACIA_BUTTON : Blocks.BIRCH_BUTTON;
                 state = snow.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR).setValue(ButtonBlock.POWERED, true);
             }
-            player.serverLevel().setBlock(block, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            player.level().setBlock(block, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         player.teleportTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5);
     }
@@ -557,24 +563,24 @@ public final class ScreenTour implements ClientModInitializer {
     /** The sprint key on another key than usual: the server hears nothing of it on foot, and every press on a horse. */
     private void sprintKey(TestClient client) throws InterruptedException {
         client.run(minecraft -> {
-            minecraft.options.keyShift.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_C));
-            minecraft.options.keySprint.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_SHIFT));
+            minecraft.options.keyShift.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_C));
+            minecraft.options.keySprint.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_LSHIFT));
             KeyMapping.resetMapping();
         });
-        client.key(GLFW.GLFW_KEY_LEFT_SHIFT, true);
+        client.key(InputConstants.KEY_LSHIFT, true);
         client.sleep(1000);
         check(new SprintPayload(false).equals(receivedSprint), "On foot the server heard " + receivedSprint);
-        client.key(GLFW.GLFW_KEY_LEFT_SHIFT, false);
+        client.key(InputConstants.KEY_LSHIFT, false);
 
         client.run(minecraft -> minecraft.getSingleplayerServer().execute(() -> {
             ServerPlayer player = minecraft.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
-            Horse horse = EntityType.HORSE.spawn(player.serverLevel(), player.blockPosition(), MobSpawnType.COMMAND);
+            Horse horse = EntityTypes.HORSE.spawn(player.level(), player.blockPosition(), EntitySpawnReason.COMMAND);
             horse.setTamed(true);
-            player.startRiding(horse, true);
+            player.startRiding(horse, true, true);
         }));
         client.waitUntil("the horse", minecraft -> minecraft.player.isPassenger());
         for (boolean pressed : new boolean[] {true, false, true}) {
-            client.key(GLFW.GLFW_KEY_LEFT_SHIFT, pressed);
+            client.key(InputConstants.KEY_LSHIFT, pressed);
             client.sleep(1000);
             check(new SprintPayload(pressed).equals(receivedSprint), "In the saddle the server heard " + receivedSprint);
         }
@@ -583,7 +589,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitUntil("the ground", minecraft -> !minecraft.player.isPassenger());
         client.sleep(1000);
         check(new SprintPayload(false).equals(receivedSprint), "After getting off the server heard " + receivedSprint);
-        client.key(GLFW.GLFW_KEY_LEFT_SHIFT, false);
+        client.key(InputConstants.KEY_LSHIFT, false);
     }
 
     /** A bookmark beside a chest: it lights up under the mouse, and a click on it takes the item out of its slot. */
@@ -600,7 +606,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitForScreen(ContainerScreen.class);
         client.run(minecraft -> {
             double scale = minecraft.getWindow().getGuiScale();
-            ContainerScreen screen = (ContainerScreen) minecraft.screen;
+            ContainerScreen screen = (ContainerScreen) minecraft.gui.screen();
             TestClient.moveMouse(minecraft, ((screen.width - 176) / 2 - 45) * scale, ((screen.height - 166) / 2 + 44) * scale);
         });
         client.settle();
@@ -625,7 +631,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.waitForScreen(ContainerScreen.class);
         client.run(minecraft -> {
             double scale = minecraft.getWindow().getGuiScale();
-            ContainerScreen screen = (ContainerScreen) minecraft.screen;
+            ContainerScreen screen = (ContainerScreen) minecraft.gui.screen();
             TestClient.moveMouse(minecraft, ((screen.width - 176) / 2 - 45) * scale, ((screen.height - 166) / 2 + 44) * scale);
         });
         client.settle();
@@ -633,7 +639,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.clickHere();
         client.sleep(500);
         int menu = client.ask(minecraft -> minecraft.player.containerMenu.containerId);
-        check(new AreaClickPayload(menu, 7, GLFW.GLFW_MOUSE_BUTTON_LEFT, false).equals(receivedClick), "The server heard " + receivedClick);
+        check(new AreaClickPayload(menu, 7, 0, false).equals(receivedClick), "The server heard " + receivedClick);
     }
 
     /** What the title screen has loaded from the real network. Only a note in the log: it may be offline. */
@@ -652,9 +658,9 @@ public final class ScreenTour implements ClientModInitializer {
     }
 
     private static void createWorld(Minecraft minecraft) {
-        LevelSettings settings = new LevelSettings("Screen tour", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
-            WorldDataConfiguration.DEFAULT);
-        Screen parent = minecraft.screen;
+        LevelSettings settings = new LevelSettings("Screen tour", GameType.CREATIVE,
+            new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+        Screen parent = minecraft.gui.screen();
         minecraft.createWorldOpenFlows().createFreshLevel("screen-tour", settings, new WorldOptions(1, false, false),
             WorldPresets::createNormalWorldDimensions, parent);
     }

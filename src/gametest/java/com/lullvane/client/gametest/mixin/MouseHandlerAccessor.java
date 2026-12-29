@@ -1,6 +1,7 @@
 package com.lullvane.client.gametest.mixin;
 
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -14,6 +15,6 @@ public interface MouseHandlerAccessor {
     @Accessor("ypos")
     void setY(double y);
 
-    @Invoker("onPress")
-    void press(long window, int button, int action, int modifiers);
+    @Invoker("onButton")
+    void press(long window, MouseButtonInfo button, int action);
 }

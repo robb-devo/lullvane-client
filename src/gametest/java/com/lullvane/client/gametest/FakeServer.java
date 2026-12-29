@@ -73,7 +73,7 @@ public final class FakeServer {
     private static String status() {
         var version = SharedConstants.getCurrentVersion();
         return "{\"version\":{\"name\":\"%s\",\"protocol\":%d},\"players\":{\"max\":100,\"online\":27},\"description\":\"Lullvane\"}"
-            .formatted(version.getName(), version.getProtocolVersion());
+            .formatted(version.name(), version.protocolVersion());
     }
 
     private static byte[] readPacket(DataInputStream in) throws IOException {

@@ -1,6 +1,7 @@
 package com.lullvane.client.gametest;
 
 import com.lullvane.client.gametest.mixin.MouseHandlerAccessor;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -8,8 +9,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.resources.language.I18n;
-import org.lwjgl.glfw.GLFW;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -56,11 +58,11 @@ final class TestClient {
     }
 
     void waitForScreen(Class<? extends Screen> type) throws InterruptedException {
-        waitUntil(type.getSimpleName(), client -> type.isInstance(client.screen) && client.getOverlay() == null);
+        waitUntil(type.getSimpleName(), client -> type.isInstance(client.gui.screen()) && client.gui.overlay() == null);
     }
 
     void show(Function<Minecraft, Screen> screen) throws InterruptedException {
-        run(client -> client.setScreen(screen.apply(client)));
+        run(client -> client.gui.setScreen(screen.apply(client)));
         settle();
     }
 
@@ -72,21 +74,21 @@ final class TestClient {
     void picture(String name) {
         pictures++;
         String file = "%02d_%s.png".formatted(pictures, name);
-        run(client -> Screenshot.grab(client.gameDirectory, file, client.getMainRenderTarget(),
+        run(client -> Screenshot.grab(client.gameDirectory, file, client.gameRenderer.mainRenderTarget(), 1,
             message -> ScreenTour.LOGGER.info("{}", message.getString())));
     }
 
     /** Turns the wheel in the middle of the window, in the GUI units the game reports the mouse in. */
     void scroll(int notches) {
-        run(client -> client.screen.mouseScrolled(client.getWindow().getGuiScaledWidth() / 2.0,
+        run(client -> client.gui.screen().mouseScrolled(client.getWindow().getGuiScaledWidth() / 2.0,
             client.getWindow().getGuiScaledHeight() / 2.0, 0, notches));
     }
 
     /** Moves the mouse onto the widget with this text. */
     void hover(String key) throws InterruptedException {
         run(client -> {
-            AbstractWidget widget = find(client.screen, I18n.get(key))
-                .orElseThrow(() -> new AssertionError("No \"" + key + "\" on " + client.screen));
+            AbstractWidget widget = find(client.gui.screen(), I18n.get(key))
+                .orElseThrow(() -> new AssertionError("No \"" + key + "\" on " + client.gui.screen()));
             boolean pixels = widget.getClass().getPackageName().equals(PIXEL_WIDGETS);
             double scale = pixels ? 1 : client.getWindow().getGuiScale();
             moveMouse(client, (widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale);
@@ -102,15 +104,15 @@ final class TestClient {
 
     void clickHere() throws InterruptedException {
         run(client -> {
-            press(client, GLFW.GLFW_PRESS);
-            press(client, GLFW.GLFW_RELEASE);
+            press(client, InputConstants.PRESS);
+            press(client, InputConstants.RELEASE);
         });
         sleep(100);
     }
 
     void key(int key, boolean pressed) throws InterruptedException {
-        run(client -> client.keyboardHandler.keyPress(client.getWindow().getWindow(), key, GLFW.glfwGetKeyScancode(key),
-            pressed ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0));
+        run(client -> client.keyboardHandler.keyPress(client.getWindow().handle(), pressed ? InputConstants.PRESS : InputConstants.RELEASE,
+            new KeyEvent(key, 0, 0, false)));
         sleep(100);
     }
 
@@ -128,11 +130,11 @@ final class TestClient {
     }
 
     private static void press(Minecraft client, int action) {
-        ((MouseHandlerAccessor) client.mouseHandler).press(client.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT, action, 0);
+        ((MouseHandlerAccessor) client.mouseHandler).press(client.getWindow().handle(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0), action);
     }
 
     void resize(int width, int height) throws InterruptedException {
-        run(client -> GLFW.glfwSetWindowSize(client.getWindow().getWindow(), width, height));
+        run(client -> client.getWindow().setWindowed(width, height));
         waitUntil("the new window size", client -> client.getWindow().getWidth() == width && client.getWindow().getHeight() == height);
         settle();
     }
