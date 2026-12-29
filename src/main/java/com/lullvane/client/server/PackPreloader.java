@@ -42,8 +42,8 @@ public final class PackPreloader {
      * Plain HTTP, because this is the very address the server gives to Minecraft, and Minecraft files its packs by address.
      */
     private static final URI FOLDER = URI.create("http://" + LullvaneServer.ADDRESS + ":8088/");
-    private static final URI MAIN = FOLDER.resolve("Aetherion_texturepack.zip");
-    private static final URI SOUNDS = FOLDER.resolve("Aetherion_sounds.properties");
+    private static final URI MAIN = FOLDER.resolve("Lullvane_texturepack.zip");
+    private static final URI SOUNDS = FOLDER.resolve("Lullvane_sounds.properties");
     /** Minecraft's own limit for a server's pack. */
     private static final int MAX_BYTES = 250 * 1024 * 1024;
     private static final int TIMEOUT_MILLIS = 10_000;
@@ -125,7 +125,7 @@ public final class PackPreloader {
 
     /** The server gives its packs these ids, and Minecraft keeps each in a folder of that name. */
     private static UUID id(String name) {
-        return UUID.nameUUIDFromBytes(("aetherion:" + name).getBytes(StandardCharsets.UTF_8));
+        return UUID.nameUUIDFromBytes(("lullvane:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
     /** The size tells well enough whether the pack is still the same. If it is ever wrong, joining loads the pack as always. */

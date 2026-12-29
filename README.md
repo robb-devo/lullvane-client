@@ -1,6 +1,6 @@
 # Lullvane Client
 
-**This mod is purely optional.** [Lullvane](https://lullvane.com) is a Minecraft MMO network for Java Edition 1.21.1, and all of
+**This mod is purely optional.** [Lullvane](https://lullvane.com) is a Minecraft MMO network for Java Edition 26.4.1, and all of
 it can be played with plain Minecraft: join `play.lullvane.com` and you miss no place, no item and no fight. The mod only
 adds comfort and polish that a server cannot give a plain client. It is open source under the [MIT licence](LICENSE), down
 to the last line, so anyone can read it, check it and build it.
@@ -50,8 +50,8 @@ camera round you while you stand idle, the calmer mouse and the early loading ha
 
 ## Install
 
-You need [Fabric Loader](https://fabricmc.net/use/) 0.16.10 or newer and
-[Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21.1. Put the jar into your `mods` folder, or take the pack
+You need [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer and
+[Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 26.4.1. Put the jar into your `mods` folder, or take the pack
 from the top of this page, which brings everything.
 
 [Mod Menu](https://modrinth.com/mod/modmenu) and [Iris](https://modrinth.com/mod/iris) are optional. With them, the
@@ -109,7 +109,7 @@ in [`pack`](pack): this mod, a few settings and a list of other people's mods, w
 ```
 
 The jar lands in `build/libs`. Gradle itself has to run on Java 25, because Fabric Loom asks for it. The mod is built
-with Java 21, which Gradle fetches if it is missing.
+with Java 25 too.
 
 `./gradlew runGametest` starts the real game as a new player, clicks through every screen, checks what the mod sends and
 saves pictures in `build/gametest/screenshots`. It ends by itself after a few minutes.

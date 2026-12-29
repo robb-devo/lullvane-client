@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: Minecraft 26.4.1
+
+- The mod runs on Minecraft 26.4.1 and needs Fabric Loader 0.20.1, Fabric API for 26.4.1 and Java 25, which the launcher brings along.
+  It does the same as before, and the messages between mod and server stay as they are, byte for byte.
+- The resource packs it loads ahead have new file names on the server.
+- The pack brings the 26.4.1 versions of its mods and Complementary Reimagined r5.10.1. CIT Resewn, Legendary Tooltips, Iceberg and
+  Prism have none yet and are left out. Mod Menu now needs Text Placeholder API, so that one is new.
+
 ## 2.0.6
 
 - Snow on Lullvane gives way: powder sprays up where players, monsters and mounts run, land and strike, feet and paws leave prints

@@ -39,7 +39,7 @@ class PackPreloaderTest {
     }
 
     private static UUID id(String place) {
-        return UUID.nameUUIDFromBytes(("aetherion:sounds:" + place).getBytes(StandardCharsets.UTF_8));
+        return UUID.nameUUIDFromBytes(("lullvane:sounds:" + place).getBytes(StandardCharsets.UTF_8));
     }
 
     private Map<UUID, DownloadQueue.DownloadRequest> sounds(boolean newcomer) throws IOException {
