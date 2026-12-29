@@ -7,12 +7,12 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerReconfigScreen;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -38,13 +38,13 @@ public final class JoinScreens {
     private static boolean isOnTheWay(Screen screen) {
         return screen instanceof ConnectScreen
             || screen instanceof ServerReconfigScreen
-            || screen instanceof ReceivingLevelScreen receiving && receiving.reason == ReceivingLevelScreen.Reason.OTHER
+            || screen instanceof LevelLoadingScreen receiving && receiving.reason == LevelLoadingScreen.Reason.OTHER
             || screen instanceof DisconnectedScreen;
     }
 
     /** Some of these screens keep their widgets when the window changes its size, and with them our layer. */
     private static void addLayer(Screen screen) {
-        List<AbstractWidget> widgets = Screens.getButtons(screen);
+        List<AbstractWidget> widgets = Screens.getWidgets(screen);
         JoinLayer layer = layerOf(screen);
         if (layer == null) {
             if (screen instanceof DisconnectedScreen lost && !(lost.parent instanceof JoinMultiplayerScreen)) {

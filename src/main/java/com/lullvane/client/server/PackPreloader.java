@@ -8,7 +8,7 @@ import com.lullvane.client.config.LullvaneConfig;
 import com.lullvane.client.gui.screen.LullvaneTitleScreen;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.server.packs.DownloadQueue;

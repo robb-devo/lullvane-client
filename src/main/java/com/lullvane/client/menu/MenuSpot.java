@@ -1,11 +1,11 @@
 package com.lullvane.client.menu;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A place in or beside a menu that takes clicks. Positions are GUI units from the top left corner of the menu.
@@ -32,7 +32,7 @@ record MenuSpot(boolean isSlot, int id, ScreenRectangle area, ScreenRectangle gl
     }
 
     /** Lights it up, for the mouse is on it. */
-    void render(GuiGraphics graphics, AbstractContainerScreen<?> menu, int mouseX, int mouseY) {
+    void render(GuiGraphicsExtractor graphics, AbstractContainerScreen<?> menu, int mouseX, int mouseY) {
         int left = menu.leftPos + glow.left();
         int top = menu.topPos + glow.top();
         int right = left + glow.width();

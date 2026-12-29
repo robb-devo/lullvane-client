@@ -1,7 +1,7 @@
 package com.lullvane.client.snow;
 
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The surface of one block of snow: the server's look with its steps rounded off, and the mod's own tracks in it. A height

@@ -1,7 +1,7 @@
 package com.lullvane.client.server;
 
 import com.lullvane.client.LullvaneClient;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerStatusPinger;

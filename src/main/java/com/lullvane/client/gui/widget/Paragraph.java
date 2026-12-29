@@ -1,7 +1,7 @@
 package com.lullvane.client.gui.widget;
 
 import com.lullvane.client.gui.TextStyle;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -26,7 +26,7 @@ public final class Paragraph extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int y = getY();
         for (FormattedCharSequence line : lines) {
             style.draw(graphics, line, getX(), y, color);

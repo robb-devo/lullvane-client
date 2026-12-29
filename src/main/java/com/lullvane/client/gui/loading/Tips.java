@@ -2,7 +2,7 @@ package com.lullvane.client.gui.loading;
 
 import com.lullvane.client.config.LullvaneConfig;
 import com.lullvane.client.integration.OptionalMods;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;

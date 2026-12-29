@@ -16,9 +16,9 @@ import com.lullvane.client.server.LullvaneServer;
 import com.lullvane.client.server.ServerStatusMonitor;
 import com.mojang.authlib.minecraft.BanDetails;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
@@ -28,8 +28,7 @@ import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +48,7 @@ public final class LullvaneTitleScreen extends PixelScreen {
     private static final ServerStatusMonitor SERVER = new ServerStatusMonitor();
 
     private final List<AbstractWidget> introOrder = new ArrayList<>();
-    private boolean intro = Minecraft.getInstance().getOverlay() != null;
+    private boolean intro = Minecraft.getInstance().gui.overlay() != null;
     private long introStart = -1;
     private MenuColumn column = MenuColumn.ofWindow();
     private int columnTop;
@@ -80,26 +79,26 @@ public final class LullvaneTitleScreen extends PixelScreen {
             () -> config.playerCount ? SERVER.status() : null, () -> LullvaneServer.join(this)), disabledReason);
         y += joinHeight + belowJoin;
 
-        y = addEntry(y, Component.translatable("menu.singleplayer"), null, () -> minecraft.setScreen(new SelectWorldScreen(this)));
+        y = addEntry(y, Component.translatable("menu.singleplayer"), null, () -> minecraft.gui.setScreen(new SelectWorldScreen(this)));
         y = addEntry(y, Component.translatable("menu.multiplayer"), disabledReason, this::openServerList);
         y = addEntry(y, Component.translatable("lullvane.settings.title"), null,
-            () -> minecraft.setScreen(new LullvaneSettingsScreen(this)));
+            () -> minecraft.gui.setScreen(new LullvaneSettingsScreen(this)));
         if (OptionalMods.MOD_MENU) {
             y = addEntry(y, Component.translatable("lullvane.title.mods"), null,
-                () -> minecraft.setScreen(OptionalMods.modMenuScreen(this)));
+                () -> minecraft.gui.setScreen(OptionalMods.modMenuScreen(this)));
         }
         y = addEntry(y, Component.translatable("options.title"), null,
-            () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+            () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options)));
         addEntry(y, Component.translatable("menu.quit"), null, minecraft::stop);
 
         int edge = WindowPixels.px(EDGE);
         int right = width - edge / 2;
         right = addLink(right, edge / 2, Component.translatable("options.language.title"),
-            () -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
+            () -> minecraft.gui.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
         right = addLink(right, edge / 2, Component.literal("lullvane.com"), () -> Util.getPlatform().openUri(LullvaneServer.WEBSITE));
         addLink(right, edge / 2, Component.literal("Discord"), () -> Util.getPlatform().openUri(LullvaneServer.DISCORD));
         addLink(width - edge / 2, height - edge / 2 - WindowPixels.px(LINK_HEIGHT), Component.translatable("title.credits"),
-            () -> minecraft.setScreen(new CreditsAndAttributionScreen(this)));
+            () -> minecraft.gui.setScreen(new CreditsAndAttributionScreen(this)));
 
         applyIntro();
     }
@@ -128,7 +127,7 @@ public final class LullvaneTitleScreen extends PixelScreen {
     }
 
     private void openServerList() {
-        minecraft.setScreen(minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this));
+        minecraft.gui.setScreen(minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this));
     }
 
     /** The same reasons Minecraft's title screen gives. */
@@ -174,7 +173,7 @@ public final class LullvaneTitleScreen extends PixelScreen {
             return 1;
         }
         long elapsed = introStart == -1 ? 0 : Util.getMillis() - introStart;
-        return Glide.easeOut(Mth.clamp((elapsed - step * INTRO_STEP_MILLIS) / (float) INTRO_FADE_MILLIS, 0, 1));
+        return Glide.easeOut(Math.clamp((elapsed - step * INTRO_STEP_MILLIS) / (float) INTRO_FADE_MILLIS, 0, 1));
     }
 
     private void applyIntro() {
@@ -185,19 +184,19 @@ public final class LullvaneTitleScreen extends PixelScreen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (intro) {
             if (introStart == -1) {
                 introStart = Util.getMillis();
             }
             applyIntro();
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderPanorama(graphics, partialTick);
+    protected void renderBackground(GuiGraphicsExtractor graphics) {
+        extractPanorama(graphics);
         int clear = Palette.fade(Palette.INK, 0);
         column.renderShade(graphics, 1);
         graphics.fillGradient(0, height - WindowPixels.px(200), width, height, clear, Palette.fade(Palette.INK, 0.56F));
@@ -205,7 +204,7 @@ public final class LullvaneTitleScreen extends PixelScreen {
 
         float opacity = introProgress(0);
         // As long as the Lullvane loading screen is on top, it brings the wordmark here itself.
-        if (minecraft.getOverlay() == null || !LullvaneConfig.get().loadingScreen) {
+        if (minecraft.gui.overlay() == null || !LullvaneConfig.get().loadingScreen) {
             wordmark().render(graphics, 1);
         }
         int ruleTop = column.ruleTop(columnTop);
@@ -213,7 +212,7 @@ public final class LullvaneTitleScreen extends PixelScreen {
         graphics.fill(column.left(), ruleTop, ruleRight, ruleTop + WindowPixels.hairline(), Palette.LINE);
 
         Component version = Component.translatable("lullvane.title.version",
-            LullvaneClient.version(), SharedConstants.getCurrentVersion().getName());
+            LullvaneClient.version(), SharedConstants.getCurrentVersion().name());
         int versionY = height - WindowPixels.px(EDGE) / 2 - (WindowPixels.px(LINK_HEIGHT) + TextStyle.BODY.capitalHeight()) / 2;
         TextStyle.BODY.draw(graphics, version, column.left(), versionY, Palette.fade(Palette.TEXT_FAINT, opacity));
     }

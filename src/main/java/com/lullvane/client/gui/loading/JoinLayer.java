@@ -8,8 +8,11 @@ import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
 import com.lullvane.client.gui.widget.ButtonStyle;
 import com.lullvane.client.gui.widget.StyledButton;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -21,7 +24,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,7 +77,8 @@ public final class JoinLayer extends AbstractContainerWidget {
         int y = buttonsTop();
         for (AbstractButton original : originals) {
             buttons.add(new StyledButton(ButtonStyle.OUTLINED, column.left(), y, WindowPixels.px(BUTTON_WIDTH),
-                WindowPixels.px(BUTTON_HEIGHT), original.getMessage(), original::onPress));
+                WindowPixels.px(BUTTON_HEIGHT), original.getMessage(),
+                () -> original.onPress(new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0))));
             y += WindowPixels.px(BUTTON_HEIGHT + BUTTON_GAP);
         }
     }
@@ -100,8 +104,8 @@ public final class JoinLayer extends AbstractContainerWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        WindowPixels.begin(graphics);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor screen) {
+        GuiGraphicsExtractor graphics = WindowPixels.of(screen);
         int width = WindowPixels.windowWidth();
         int height = WindowPixels.windowHeight();
         MenuColumn column = MenuColumn.ofWindow();
@@ -112,18 +116,17 @@ public final class JoinLayer extends AbstractContainerWidget {
         renderColumn(graphics, column, width);
         for (int i = 0; i < buttons.size(); i++) {
             buttons.get(i).active = originals.get(i).active;
-            buttons.get(i).render(graphics, WindowPixels.mouseX(), WindowPixels.mouseY(), partialTick);
+            buttons.get(i).extractRenderState(graphics);
         }
 
         Component place = PlacePhoto.caption();
         TextStyle.BODY.draw(graphics, place, width - column.left() - TextStyle.BODY.width(place),
             height - WindowPixels.px(BOTTOM) - TextStyle.BODY.capitalHeight(), Palette.fade(Palette.TEXT, PlacePhoto.opacity()));
-        WindowPixels.end(graphics);
         progress = NO_PROGRESS;
     }
 
     /** Built from the buttons upwards. */
-    private void renderColumn(GuiGraphics graphics, MenuColumn column, int windowWidth) {
+    private void renderColumn(GuiGraphicsExtractor graphics, MenuColumn column, int windowWidth) {
         List<FormattedCharSequence> lines = TextStyle.BODY.wrap(reason == null ? Tips.current() : reason,
             Math.min(windowWidth - 2 * column.left(), WindowPixels.px(TEXT_WIDTH)));
         int gap = WindowPixels.px(TEXT_GAP);
@@ -149,7 +152,7 @@ public final class JoinLayer extends AbstractContainerWidget {
     }
 
     /** The line under the wordmark: it shows the progress where it is known, and otherwise that something happens. */
-    private void renderRule(GuiGraphics graphics, MenuColumn column, int y) {
+    private void renderRule(GuiGraphicsExtractor graphics, MenuColumn column, int y) {
         int thickness = WindowPixels.px(2);
         graphics.fill(column.left(), y, column.left() + column.width(), y + thickness, Palette.LINE);
         if (reason != null) {
@@ -167,18 +170,24 @@ public final class JoinLayer extends AbstractContainerWidget {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return super.mouseClicked(WindowPixels.fromGuiX(mouseX), WindowPixels.fromGuiY(mouseY), button);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return super.mouseClicked(WindowPixels.fromGui(event), doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return super.mouseReleased(WindowPixels.fromGuiX(mouseX), WindowPixels.fromGuiY(mouseY), button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return super.mouseReleased(WindowPixels.fromGui(event));
+    }
+
+    /** There is nothing to scroll. */
+    @Override
+    protected int contentHeight() {
+        return height;
     }
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
-        Screen.NarratableSearchResult found = Screen.findNarratableWidget(buttons, null);
+        Screen.NarratableSearchResult found = Screen.findNarratableWidget(buttons, null, output.narrationTrigger());
         if (found != null) {
             found.entry.updateNarration(output.nest());
         }

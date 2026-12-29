@@ -5,14 +5,15 @@ import com.lullvane.client.gui.Palette;
 import com.lullvane.client.gui.Shapes;
 import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,12 +57,13 @@ public final class ChoiceRow extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         action.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        float partialTick = graphics.partialTicks();
         float ticked = selection.to(selected.getAsBoolean() ? 1 : 0, partialTick);
         float lit = Math.max(highlight.next(partialTick), ticked * SELECTED_HIGHLIGHT);
         int line = WindowPixels.hairline();

@@ -55,7 +55,7 @@ final class Languages {
         boolean room = choice.getRight() + width <= right;
         return new StyledButton(ButtonStyle.LINK, room ? choice.getRight() : choice.getX(),
             room ? choice.getBottom() - height : choice.getBottom(), width, height, label,
-            () -> minecraft.setScreen(new LanguageSelectScreen(parent, minecraft.options, minecraft.getLanguageManager())));
+            () -> minecraft.gui.setScreen(new LanguageSelectScreen(parent, minecraft.options, minecraft.getLanguageManager())));
     }
 
     private static Component nameOf(String code) {

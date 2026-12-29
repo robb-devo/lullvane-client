@@ -5,14 +5,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /** Snow in the air: a haze that hangs for a moment, and crumbs that fall back. */
 final class Powder {
-    private static final ResourceLocation ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
+    private static final Identifier ATLAS = Identifier.withDefaultNamespace("textures/atlas/particles.png");
     private static final int PUFFS = 3;
     private static final int CRUMBS = 2;
     /** New ones in a tick, however many run and fight. They live for a second at the most. */

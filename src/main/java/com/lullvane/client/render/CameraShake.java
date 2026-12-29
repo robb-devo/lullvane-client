@@ -5,7 +5,7 @@ import com.lullvane.client.network.EffectPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.Mth;
 
 /**
@@ -30,7 +30,7 @@ public final class CameraShake {
     }
 
     public static void register() {
-        PayloadTypeRegistry.playS2C().register(EffectPayload.TYPE, EffectPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(EffectPayload.TYPE, EffectPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(EffectPayload.TYPE, (payload, context) -> {
             if (payload.effect().equals(EffectPayload.SHAKE)) {
                 shake(payload.strength(), payload.ticks());

@@ -1,6 +1,6 @@
 package com.lullvane.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * The column on the left that starts with the wordmark and a thin line. The title screen and the joining screens share
@@ -35,7 +35,7 @@ public record MenuColumn(int left, int width) {
     }
 
     /** Darkens the picture behind the column. */
-    public void renderShade(GuiGraphics graphics, float opacity) {
+    public void renderShade(GuiGraphicsExtractor graphics, float opacity) {
         Shapes.fillGradientAcross(graphics, 0, 0, left + width + WindowPixels.px(SHADE_REACH), WindowPixels.windowHeight(),
             Palette.fade(Palette.INK, SHADE * opacity), Palette.fade(Palette.INK, 0));
     }

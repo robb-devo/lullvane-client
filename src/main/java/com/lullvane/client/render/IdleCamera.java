@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Goes slowly round the player while they stand still. The server says when that is fine, because only it knows about fights;
@@ -86,8 +86,8 @@ public final class IdleCamera {
     }
 
     public static void register() {
-        PayloadTypeRegistry.playS2C().register(IdleCameraPayload.TYPE, IdleCameraPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(IdleCameraPayload.TYPE, IdleCameraPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(IdleCameraPayload.TYPE, IdleCameraPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(IdleCameraPayload.TYPE, IdleCameraPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(IdleCameraPayload.TYPE, (payload, context) -> {
             if (!payload.active()) {
                 state = State.OFF;

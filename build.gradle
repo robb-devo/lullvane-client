@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
 group = 'com.lullvane'
@@ -55,13 +55,12 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     // Optional mods Lullvane links to. They are not part of the jar.
-    modCompileOnly "maven.modrinth:modmenu:${modmenu_version}"
-    modCompileOnly "maven.modrinth:iris:${iris_version}"
+    compileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    compileOnly "maven.modrinth:iris:${iris_version}"
 
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -79,9 +78,9 @@ processResources {
     }
 }
 
-// Gradle itself needs Java 25 for Loom. The mod is compiled, tested and run with the Java that Minecraft 1.21.1 comes with.
+// The Java that Minecraft 26.4.1 comes with.
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 
@@ -91,7 +90,7 @@ tasks.withType(JavaExec).configureEach {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs += ['-Xlint:all,-processing,-classfile,-serial,-this-escape', '-Werror']
+    options.compilerArgs += ['-Xlint:all,-processing,-classfile,-serial,-this-escape', '-Werror', '-Xmaxerrs', '1000']
 }
 
 test {
@@ -113,14 +112,8 @@ tasks.named('runGametest') {
 }
 
 // The tour as a jar, to run it inside a modpack.
-def gametestJar = tasks.register('gametestJar', Jar) {
+tasks.register('gametestJar', Jar) {
     from sourceSets.gametest.output
-    archiveClassifier = 'gametest-dev'
-    destinationDirectory = layout.buildDirectory.dir('devlibs')
-}
-
-tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
-    inputFile = gametestJar.flatMap { it.archiveFile }
     archiveClassifier = 'gametest'
     destinationDirectory = layout.buildDirectory.dir('gametest-libs')
 }

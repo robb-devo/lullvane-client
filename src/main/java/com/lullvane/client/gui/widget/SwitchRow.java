@@ -4,9 +4,10 @@ import com.lullvane.client.gui.Glide;
 import com.lullvane.client.gui.Palette;
 import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,12 +39,13 @@ public final class SwitchRow extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         setter.set(!getter.getAsBoolean());
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        float partialTick = graphics.partialTicks();
         int padding = WindowPixels.px(PADDING);
         graphics.fill(getX() - padding, getY(), getRight() + padding, getBottom(),
             Palette.fade(Palette.HIGHLIGHT, highlight.next(partialTick)));

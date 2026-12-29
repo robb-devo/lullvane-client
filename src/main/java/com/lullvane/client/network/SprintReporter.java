@@ -24,7 +24,7 @@ public final class SprintReporter {
     }
 
     public static void register() {
-        PayloadTypeRegistry.playC2S().register(SprintPayload.TYPE, SprintPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SprintPayload.TYPE, SprintPayload.CODEC);
         ClientPlayConnectionEvents.JOIN.register((listener, sender, minecraft) -> sent = UNKNOWN);
         ClientTickEvents.END_CLIENT_TICK.register(SprintReporter::tick);
     }

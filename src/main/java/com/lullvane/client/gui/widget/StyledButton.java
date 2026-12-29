@@ -1,9 +1,10 @@
 package com.lullvane.client.gui.widget;
 
 import com.lullvane.client.gui.WindowPixels;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 /** A button in window pixels. While it fades in, it also slides in from the left. */
@@ -22,20 +23,18 @@ public class StyledButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         action.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = getX() - WindowPixels.px(SLIDE * (1 - alpha));
-        graphics.setColor(1, 1, 1, active ? alpha : alpha * INACTIVE_OPACITY);
-        renderButton(graphics, x, highlight.next(partialTick));
-        graphics.setColor(1, 1, 1, 1);
+        renderButton(graphics, x, highlight.next(graphics.partialTicks()), active ? alpha : alpha * INACTIVE_OPACITY);
     }
 
-    protected void renderButton(GuiGraphics graphics, int x, float highlight) {
-        style.render(graphics, getMessage(), x, getY(), width, height, highlight);
+    protected void renderButton(GuiGraphicsExtractor graphics, int x, float highlight, float opacity) {
+        style.render(graphics, getMessage(), x, getY(), width, height, highlight, opacity);
     }
 
     @Override

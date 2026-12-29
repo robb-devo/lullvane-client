@@ -9,14 +9,14 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ClickType;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -49,9 +49,9 @@ public final class MenuAreas {
     }
 
     public static void register() {
-        PayloadTypeRegistry.playS2C().register(HotspotsPayload.TYPE, HotspotsPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(AreasPayload.TYPE, AreasPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(AreaClickPayload.TYPE, AreaClickPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(HotspotsPayload.TYPE, HotspotsPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AreasPayload.TYPE, AreasPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AreaClickPayload.TYPE, AreaClickPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(HotspotsPayload.TYPE, (payload, context) -> receive(payload, context.client()));
         ClientPlayNetworking.registerGlobalReceiver(AreasPayload.TYPE,
             (payload, context) -> receive(payload, context.player().registryAccess()));

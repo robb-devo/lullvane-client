@@ -1,9 +1,9 @@
 package com.lullvane.client.gui;
 
 import com.lullvane.client.LullvaneClient;
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
  * @param scale window pixels per pixel of the picture; whole numbers keep it crisp
  */
 public record Wordmark(float x, float y, float scale) {
-    private static final ResourceLocation TEXTURE = LullvaneClient.id("textures/gui/wordmark.png");
+    private static final Identifier TEXTURE = LullvaneClient.id("textures/gui/wordmark.png");
     private static final int WIDTH = 104;
     private static final int HEIGHT = 15;
 
@@ -34,16 +34,11 @@ public record Wordmark(float x, float y, float scale) {
         return new Wordmark(Mth.lerp(progress, x, other.x), Mth.lerp(progress, y, other.y), Mth.lerp(progress, scale, other.scale));
     }
 
-    public void render(GuiGraphics graphics, float opacity) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(scale, scale, 1);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        graphics.setColor(1, 1, 1, opacity);
-        graphics.blit(TEXTURE, 0, 0, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
-        graphics.setColor(1, 1, 1, 1);
-        RenderSystem.disableBlend();
-        graphics.pose().popPose();
+    public void render(GuiGraphicsExtractor graphics, float opacity) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale, scale);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, 0, 0, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT, Palette.fade(Palette.WHITE, opacity));
+        graphics.pose().popMatrix();
     }
 }

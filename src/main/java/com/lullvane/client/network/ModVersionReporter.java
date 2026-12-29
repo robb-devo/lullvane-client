@@ -17,7 +17,7 @@ public final class ModVersionReporter {
     }
 
     public static void register() {
-        PayloadTypeRegistry.playC2S().register(ModVersionPayload.TYPE, ModVersionPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ModVersionPayload.TYPE, ModVersionPayload.CODEC);
         ClientPlayConnectionEvents.JOIN.register((listener, sender, minecraft) -> sent = false);
         ClientTickEvents.END_CLIENT_TICK.register(ModVersionReporter::tick);
     }

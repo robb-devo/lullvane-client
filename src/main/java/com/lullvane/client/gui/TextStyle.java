@@ -1,12 +1,12 @@
 package com.lullvane.client.gui;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
@@ -88,18 +88,18 @@ public enum TextStyle {
     }
 
     /** Draws with the top of the capital letters at {@code y}. */
-    public void draw(GuiGraphics graphics, FormattedCharSequence text, int x, int y, int color) {
-        if (FastColor.ARGB32.alpha(color) < MIN_ALPHA) {
+    public void draw(GuiGraphicsExtractor graphics, FormattedCharSequence text, int x, int y, int color) {
+        if (ARGB.alpha(color) < MIN_ALPHA) {
             return;
         }
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(scale(), scale(), 1);
-        graphics.drawString(StartupFont.current(), text, 0, 0, color, false);
-        graphics.pose().popPose();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(scale(), scale());
+        graphics.text(StartupFont.current(), text, 0, 0, color, false);
+        graphics.pose().popMatrix();
     }
 
-    public void draw(GuiGraphics graphics, Component text, int x, int y, int color) {
+    public void draw(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
         draw(graphics, styled(text).getVisualOrderText(), x, y, color);
     }
 

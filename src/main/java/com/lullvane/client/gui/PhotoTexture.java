@@ -2,14 +2,24 @@ package com.lullvane.client.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
-import net.minecraft.Util;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.MipmapGenerator;
+import net.minecraft.client.renderer.texture.MipmapStrategy;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
+import net.minecraft.util.Util;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -23,20 +33,28 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * A screenshot from the mod's resources. Minecraft only reads PNG, and as PNG the pictures would be six times as large,
- * so this reads JPEG.
+ * so this reads JPEG. It stays the same when resources are reloaded.
  */
-final class PhotoTexture extends AbstractTexture {
+final class PhotoTexture implements TextureHandle, AutoCloseable {
     private static final int RGBA_CHANNELS = 4;
 
     private final int width;
     private final int height;
+    private final GpuTexture texture;
+    private final GpuTextureView view;
 
-    private PhotoTexture(NativeImage image) {
-        width = image.getWidth();
-        height = image.getHeight();
-        TextureUtil.prepareImage(getId(), Mth.log2(Math.min(width, height)), width, height);
-        image.upload(0, 0, 0, 0, 0, width, height, true, true, true, true);
-        GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+    /** @param sizes the picture and its smaller versions, each half as large as the one before; closed afterwards */
+    private PhotoTexture(Identifier location, NativeImage[] sizes) {
+        width = sizes[0].getWidth();
+        height = sizes[0].getHeight();
+        GpuDevice device = RenderSystem.getDevice();
+        texture = device.createTexture(location::toString, GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+            GpuFormat.RGBA8_UNORM, width, height, 1, sizes.length);
+        view = device.createTextureView(texture);
+        for (int level = 0; level < sizes.length; level++) {
+            sizes[level].writeToGpuTexture(device.createCommandEncoder(), texture, level, 0, 0, 0);
+            sizes[level].close();
+        }
     }
 
     int width() {
@@ -47,15 +65,41 @@ final class PhotoTexture extends AbstractTexture {
         return height;
     }
 
+    @Override
+    public GpuTextureView textureView() {
+        return view;
+    }
+
+    @Override
+    public GpuSampler sampler() {
+        return RenderSystem.getSamplerCache()
+            .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, true);
+    }
+
+    TextureSetup setup() {
+        return TextureSetup.singleTexture(view, sampler());
+    }
+
+    /** For Minecraft's own list of textures, which leaves closing it to us. */
+    ExternalTextureProvider provider() {
+        return new ExternalTextureProvider(this, (location, folder) -> { });
+    }
+
+    @Override
+    public void close() {
+        view.close();
+        texture.close();
+    }
+
     /** Reads the picture in the background and finishes on the render thread. */
-    static CompletableFuture<PhotoTexture> read(ResourceLocation location) {
+    static CompletableFuture<PhotoTexture> read(Identifier location) {
         Minecraft minecraft = Minecraft.getInstance();
         return CompletableFuture
             .supplyAsync(() -> decode(minecraft.getResourceManager(), location), Util.ioPool())
-            .thenApplyAsync(PhotoTexture::new, minecraft);
+            .thenApplyAsync(sizes -> new PhotoTexture(location, sizes), minecraft);
     }
 
-    private static NativeImage decode(ResourceManager resources, ResourceLocation location) {
+    private static NativeImage[] decode(ResourceManager resources, Identifier location) {
         ByteBuffer file = null;
         try (InputStream stream = resources.open(location); MemoryStack stack = MemoryStack.stackPush()) {
             file = TextureUtil.readResource(stream).flip();
@@ -65,16 +109,14 @@ final class PhotoTexture extends AbstractTexture {
             if (pixels == null) {
                 throw new IOException(location + ": " + STBImage.stbi_failure_reason());
             }
-            return new NativeImage(NativeImage.Format.RGBA, width.get(0), height.get(0), true, MemoryUtil.memAddress(pixels));
+            NativeImage image =
+                new NativeImage(NativeImage.Format.RGBA, width.get(0), height.get(0), true, MemoryUtil.memAddress(pixels));
+            return MipmapGenerator.generateMipLevels(location, new NativeImage[] {image},
+                Mth.log2(Math.min(image.getWidth(), image.getHeight())), MipmapStrategy.MEAN, 0, image.computeTransparency());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         } finally {
             MemoryUtil.memFree(file);
         }
-    }
-
-    /** The picture is already uploaded, and it stays the same when resources are reloaded. */
-    @Override
-    public void load(ResourceManager resources) {
     }
 }

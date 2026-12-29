@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import org.apache.commons.lang3.StringUtils;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -34,7 +34,7 @@ public final class KeyBindingReporter {
     }
 
     public static void register() {
-        PayloadTypeRegistry.playC2S().register(KeyBindingsPayload.TYPE, KeyBindingsPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(KeyBindingsPayload.TYPE, KeyBindingsPayload.CODEC);
         ClientPlayConnectionEvents.JOIN.register((listener, sender, minecraft) -> sent = null);
         ClientTickEvents.END_CLIENT_TICK.register(KeyBindingReporter::tick);
     }

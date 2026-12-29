@@ -5,11 +5,11 @@ import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
 import com.lullvane.client.server.LullvaneServer;
 import com.lullvane.client.server.ServerStatus;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
 
@@ -28,18 +28,18 @@ public final class JoinButton extends StyledButton {
     }
 
     @Override
-    protected void renderButton(GuiGraphics graphics, int x, float highlight) {
-        ButtonStyle.FILLED.renderPlate(graphics, x, getY(), width, height, highlight);
+    protected void renderButton(GuiGraphicsExtractor graphics, int x, float highlight, float opacity) {
+        ButtonStyle.FILLED.renderPlate(graphics, x, getY(), width, height, highlight, opacity);
         int gap = WindowPixels.px(LINE_GAP);
         int textHeight = TextStyle.HEADING.capitalHeight() + gap + TextStyle.BODY.capitalHeight();
         int left = x + WindowPixels.px(PADDING);
         int top = getY() + (height - textHeight) / 2;
         int room = width - 2 * WindowPixels.px(PADDING);
-        TextStyle.HEADING.draw(graphics, TextStyle.HEADING.fit(getMessage(), room), left, top, Palette.INK);
+        TextStyle.HEADING.draw(graphics, TextStyle.HEADING.fit(getMessage(), room), left, top, Palette.fade(Palette.INK, opacity));
 
         top += TextStyle.HEADING.capitalHeight() + gap;
         TextStyle.BODY.draw(graphics, TextStyle.BODY.fit(describe(status.get()), room), left, top,
-            Palette.fade(Palette.INK, SUBLINE_OPACITY));
+            Palette.fade(Palette.INK, SUBLINE_OPACITY * opacity));
     }
 
     private static Component describe(@Nullable ServerStatus status) {

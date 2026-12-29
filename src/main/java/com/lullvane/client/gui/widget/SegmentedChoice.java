@@ -5,12 +5,13 @@ import com.lullvane.client.gui.Palette;
 import com.lullvane.client.gui.Shapes;
 import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -92,19 +93,19 @@ public final class SegmentedChoice<T> extends AbstractWidget {
     }
 
     @Override
-    protected boolean clicked(double mouseX, double mouseY) {
-        return active && visible && indexAt(mouseX, mouseY) >= 0;
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return super.isMouseOver(mouseX, mouseY) && indexAt(mouseX, mouseY) >= 0;
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        choose(indexAt(mouseX, mouseY));
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        choose(indexAt(event.x(), event.y()));
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
-        int index = values.indexOf(getter.get()) + (key == InputConstants.KEY_RIGHT ? 1 : key == InputConstants.KEY_LEFT ? -1 : 0);
-        boolean moved = key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT;
+    public boolean keyPressed(KeyEvent event) {
+        int index = values.indexOf(getter.get()) + (event.isRight() ? 1 : event.isLeft() ? -1 : 0);
+        boolean moved = event.isLeft() || event.isRight();
         if (moved && index >= 0 && index < values.size()) {
             playDownSound(Minecraft.getInstance().getSoundManager());
             choose(index);
@@ -114,18 +115,18 @@ public final class SegmentedChoice<T> extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         TextStyle.LABEL.draw(graphics, getMessage(), getX(), getY(), Palette.TEXT);
 
         int top = segmentsTop();
         int current = values.indexOf(getter.get());
-        int hovered = isHovered() ? indexAt(mouseX, mouseY) : -1;
+        int hovered = isHovered() ? indexAt(graphics.mouseX(), graphics.mouseY()) : -1;
         graphics.fill(getX(), getBottom() - WindowPixels.hairline(), getRight(), getBottom(), Palette.LINE);
         if (hovered >= 0 && hovered != current) {
             graphics.fill(segmentLeft(hovered), top, segmentLeft(hovered + 1), getBottom(), Palette.HIGHLIGHT);
         }
         if (current >= 0) {
-            float position = mark.to(current, partialTick);
+            float position = mark.to(current, graphics.partialTicks());
             graphics.fill(segmentLeft(position), getBottom() - WindowPixels.px(2), segmentLeft(position + 1), getBottom(), Palette.BRASS);
         }
         for (int i = 0; i < values.size(); i++) {

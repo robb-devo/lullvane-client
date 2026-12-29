@@ -1,6 +1,7 @@
 package com.lullvane.client.gui.screen;
 
 import com.lullvane.client.config.LullvaneConfig;
+import com.lullvane.client.graphics.Detail;
 import com.lullvane.client.graphics.GraphicsCard;
 import com.lullvane.client.graphics.GraphicsProfile;
 import com.lullvane.client.gui.HubPanorama;
@@ -18,15 +19,14 @@ import com.lullvane.client.gui.widget.TabButton;
 import com.lullvane.client.gui.widget.ValueSlider;
 import com.lullvane.client.integration.OptionalMods;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -109,7 +109,7 @@ public final class LullvaneSettingsScreen extends PixelScreen {
         int buttonY = bottom + (WindowPixels.px(FOOTER_HEIGHT) - buttonHeight) / 2;
         Component options = Component.translatable("lullvane.settings.minecraft_options");
         addRenderableWidget(new StyledButton(ButtonStyle.OUTLINED, contentX, buttonY, ButtonStyle.OUTLINED.widthFor(options), buttonHeight,
-            options, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
+            options, () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
         int doneWidth = WindowPixels.px(DONE_WIDTH);
         addRenderableWidget(new StyledButton(ButtonStyle.FILLED, right - doneWidth, buttonY, doneWidth, buttonHeight,
             CommonComponents.GUI_DONE, this::onClose));
@@ -146,7 +146,7 @@ public final class LullvaneSettingsScreen extends PixelScreen {
         Component label = Component.translatable("lullvane.settings.shaders.open");
         StyledButton button = new StyledButton(ButtonStyle.OUTLINED, x, note.getBottom() + WindowPixels.px(GAP) / 2,
             ButtonStyle.OUTLINED.widthFor(label), WindowPixels.px(BUTTON_HEIGHT), label,
-            () -> minecraft.setScreen(OptionalMods.irisScreen(this)));
+            () -> minecraft.gui.setScreen(OptionalMods.irisScreen(this)));
         content.add(button);
         content.add(paragraph(x, button.getBottom() + WindowPixels.px(GAP), width, "lullvane.settings.shaders.keys"));
     }
@@ -176,12 +176,10 @@ public final class LullvaneSettingsScreen extends PixelScreen {
         int choiceStep = SegmentedChoice.rowHeight() + gap;
         secondY = twoColumns ? y : y + choiceStep;
         content.add(new SegmentedChoice<>(x, y, column, Component.translatable("options.graphics"),
-            List.of(GraphicsStatus.FAST, GraphicsStatus.FANCY), GraphicsStatus::getCaption, options.graphicsMode()::get, value -> {
-                options.graphicsMode().set(value);
-                minecraft.levelRenderer.allChanged();
-            }));
+            List.of(Detail.FAST, Detail.FANCY), Detail::displayName, () -> Detail.of(options),
+            value -> value.apply(options)));
         content.add(new SegmentedChoice<>(secondX, secondY, column, Component.translatable("options.renderClouds"),
-            List.of(CloudStatus.values()), CloudStatus::getCaption, options.cloudStatus()::get, options.cloudStatus()::set));
+            List.of(CloudStatus.values()), CloudStatus::caption, options.cloudStatus()::get, options.cloudStatus()::set));
         y = secondY + choiceStep;
 
         secondY = twoColumns ? y : y + choiceStep;
@@ -269,8 +267,8 @@ public final class LullvaneSettingsScreen extends PixelScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderPanel(graphics, panelX, panelY, panelWidth, panelHeight, partialTick);
+    protected void renderBackground(GuiGraphicsExtractor graphics) {
+        renderPanel(graphics, panelX, panelY, panelWidth, panelHeight);
         int line = WindowPixels.hairline();
         int headerBottom = panelY + WindowPixels.px(HEADER_HEIGHT);
         int footerTop = panelY + panelHeight - WindowPixels.px(FOOTER_HEIGHT);

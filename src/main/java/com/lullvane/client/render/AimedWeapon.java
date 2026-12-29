@@ -4,7 +4,7 @@ import com.lullvane.client.config.LullvaneConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Slows the mouse down while a weapon with sights is held to the eye, as Minecraft does for a spyglass. Lullvane marks such a

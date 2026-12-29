@@ -1,7 +1,6 @@
 package com.lullvane.client.graphics;
 
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.network.chat.CommonComponents;
@@ -11,22 +10,22 @@ import java.util.Locale;
 
 /** A bundle of Minecraft's own video settings. Everything stays adjustable afterwards, and shaders are left alone. */
 public enum GraphicsProfile {
-    MAX_FPS(6, GraphicsStatus.FAST, CloudStatus.OFF, false, false, 0.75),
-    PERFORMANCE(8, GraphicsStatus.FAST, CloudStatus.FAST, true, true, 1.0),
-    BALANCED(12, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.0),
-    CINEMATIC(16, GraphicsStatus.FANCY, CloudStatus.FANCY, true, true, 1.25);
+    MAX_FPS(6, Detail.FAST, CloudStatus.OFF, false, false, 0.75),
+    PERFORMANCE(8, Detail.FAST, CloudStatus.FAST, true, true, 1.0),
+    BALANCED(12, Detail.FANCY, CloudStatus.FANCY, true, true, 1.0),
+    CINEMATIC(16, Detail.FANCY, CloudStatus.FANCY, true, true, 1.25);
 
     private final int renderDistance;
-    private final GraphicsStatus graphics;
+    private final Detail detail;
     private final CloudStatus clouds;
     private final boolean entityShadows;
     private final boolean smoothLighting;
     private final double entityDistance;
 
-    GraphicsProfile(int renderDistance, GraphicsStatus graphics, CloudStatus clouds, boolean entityShadows,
+    GraphicsProfile(int renderDistance, Detail detail, CloudStatus clouds, boolean entityShadows,
                     boolean smoothLighting, double entityDistance) {
         this.renderDistance = renderDistance;
-        this.graphics = graphics;
+        this.detail = detail;
         this.clouds = clouds;
         this.entityShadows = entityShadows;
         this.smoothLighting = smoothLighting;
@@ -36,20 +35,18 @@ public enum GraphicsProfile {
     public void apply(Minecraft minecraft) {
         Options options = minecraft.options;
         options.renderDistance().set(renderDistance);
-        options.graphicsMode().set(graphics);
+        detail.apply(options);
         options.cloudStatus().set(clouds);
         options.entityShadows().set(entityShadows);
         options.ambientOcclusion().set(smoothLighting);
         options.entityDistanceScaling().set(entityDistance);
         options.save();
-        // Changing the graphics mode alone leaves chunks that are already built as they were.
-        minecraft.levelRenderer.allChanged();
     }
 
     /** Whether the current settings are exactly the ones this profile sets. */
     public boolean matches(Options options) {
         return options.renderDistance().get() == renderDistance
-            && options.graphicsMode().get() == graphics
+            && Detail.of(options) == detail
             && options.cloudStatus().get() == clouds
             && options.entityShadows().get() == entityShadows
             && options.ambientOcclusion().get() == smoothLighting

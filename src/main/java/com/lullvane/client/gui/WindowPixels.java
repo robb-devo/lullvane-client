@@ -3,7 +3,8 @@ package com.lullvane.client.gui;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.Mth;
 
 /**
@@ -35,7 +36,7 @@ public final class WindowPixels {
     }
 
     static float scale(int width, int height) {
-        return Mth.clamp(Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT), 0.55F, 4);
+        return Math.clamp(Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT), 0.55F, 4);
     }
 
     /** A design length in pixels of this window. */
@@ -48,15 +49,13 @@ public final class WindowPixels {
         return Math.max(1, px(1));
     }
 
-    /** From here to {@link #end}, one unit is one pixel. */
-    public static void begin(GuiGraphics graphics) {
-        float pixel = (float) (1 / window().getGuiScale());
-        graphics.pose().pushPose();
-        graphics.pose().scale(pixel, pixel, 1);
+    /** The same graphics with one unit for one pixel, for the mouse as well. */
+    public static GuiGraphicsExtractor of(GuiGraphicsExtractor graphics) {
+        return new WindowGraphics(graphics);
     }
 
-    public static void end(GuiGraphics graphics) {
-        graphics.pose().popPose();
+    static float guiUnitsPerPixel() {
+        return 1F / window().getGuiScale();
     }
 
     public static double fromGuiX(double x) {
@@ -65,6 +64,11 @@ public final class WindowPixels {
 
     public static double fromGuiY(double y) {
         return y * window().getHeight() / window().getGuiScaledHeight();
+    }
+
+    /** A click in window pixels. */
+    public static MouseButtonEvent fromGui(MouseButtonEvent event) {
+        return new MouseButtonEvent(fromGuiX(event.x()), fromGuiY(event.y()), event.buttonInfo());
     }
 
     /** The mouse, exact to the pixel. What Minecraft hands to a screen is rounded to GUI units. */

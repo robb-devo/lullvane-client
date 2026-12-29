@@ -1,6 +1,6 @@
 package com.lullvane.client.render;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 

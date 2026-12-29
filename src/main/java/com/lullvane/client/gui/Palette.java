@@ -1,7 +1,6 @@
 package com.lullvane.client.gui;
 
-import net.minecraft.util.FastColor;
-import net.minecraft.util.Mth;
+import net.minecraft.util.ARGB;
 
 /** Ink, brass and warm paper: the colours of everything Lullvane draws, on the server as well as here. */
 public final class Palette {
@@ -30,11 +29,11 @@ public final class Palette {
 
     /** The colour with its own opacity multiplied by {@code opacity}. */
     public static int fade(int color, float opacity) {
-        int alpha = Math.round(FastColor.ARGB32.alpha(color) * Mth.clamp(opacity, 0, 1));
-        return FastColor.ARGB32.color(alpha, color);
+        int alpha = Math.round(ARGB.alpha(color) * Math.clamp(opacity, 0, 1));
+        return ARGB.color(alpha, color);
     }
 
     public static int mix(float amount, int from, int to) {
-        return FastColor.ARGB32.lerp(Mth.clamp(amount, 0, 1), from, to);
+        return ARGB.lerp(Math.clamp(amount, 0, 1), from, to);
     }
 }

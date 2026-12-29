@@ -12,7 +12,7 @@ import com.lullvane.client.gui.widget.Paragraph;
 import com.lullvane.client.gui.widget.ScrollPanel;
 import com.lullvane.client.gui.widget.SegmentedChoice;
 import com.lullvane.client.gui.widget.StyledButton;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 
@@ -85,12 +85,12 @@ public final class WelcomeScreen extends PixelScreen {
         LullvaneConfig config = LullvaneConfig.get();
         config.setupDone = true;
         config.save();
-        minecraft.setScreen(null);
+        minecraft.gui.setScreen(null);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderPanel(graphics, panel.getX(), panel.getY(), panel.getWidth(), panel.getHeight(), partialTick);
+    protected void renderBackground(GuiGraphicsExtractor graphics) {
+        renderPanel(graphics, panel.getX(), panel.getY(), panel.getWidth(), panel.getHeight());
     }
 
     @Override

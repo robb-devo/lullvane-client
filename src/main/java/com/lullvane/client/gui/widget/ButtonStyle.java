@@ -4,7 +4,7 @@ import com.lullvane.client.gui.Palette;
 import com.lullvane.client.gui.Shapes;
 import com.lullvane.client.gui.TextStyle;
 import com.lullvane.client.gui.WindowPixels;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -13,8 +13,8 @@ public enum ButtonStyle {
     /** The one button of a screen that most people came for. */
     FILLED(TextStyle.LABEL, true) {
         @Override
-        void renderPlate(GuiGraphics graphics, int x, int y, int width, int height, float highlight) {
-            graphics.fill(x, y, x + width, y + height, Palette.mix(highlight, Palette.BRASS, Palette.BRASS_LIGHT));
+        void renderPlate(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float highlight, float opacity) {
+            graphics.fill(x, y, x + width, y + height, Palette.fade(Palette.mix(highlight, Palette.BRASS, Palette.BRASS_LIGHT), opacity));
         }
 
         @Override
@@ -24,9 +24,10 @@ public enum ButtonStyle {
     },
     OUTLINED(TextStyle.LABEL, true) {
         @Override
-        void renderPlate(GuiGraphics graphics, int x, int y, int width, int height, float highlight) {
-            graphics.fill(x, y, x + width, y + height, Palette.mix(highlight, Palette.GLASS, Palette.GLASS_LIGHT));
-            Shapes.outline(graphics, x, y, width, height, WindowPixels.hairline(), Palette.mix(highlight, Palette.LINE, Palette.BRASS));
+        void renderPlate(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float highlight, float opacity) {
+            graphics.fill(x, y, x + width, y + height, Palette.fade(Palette.mix(highlight, Palette.GLASS, Palette.GLASS_LIGHT), opacity));
+            Shapes.outline(graphics, x, y, width, height, WindowPixels.hairline(),
+                Palette.fade(Palette.mix(highlight, Palette.LINE, Palette.BRASS), opacity));
         }
 
         @Override
@@ -37,11 +38,11 @@ public enum ButtonStyle {
     /** A line of a menu: only words, until a brass mark shows where you are. */
     ENTRY(TextStyle.LABEL, false) {
         @Override
-        void renderPlate(GuiGraphics graphics, int x, int y, int width, int height, float highlight) {
+        void renderPlate(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float highlight, float opacity) {
             int mark = Math.round(height * highlight / 2);
             int top = y + (height - mark) / 2;
-            graphics.fill(x, y, x + width, y + height, Palette.fade(Palette.HIGHLIGHT, highlight));
-            graphics.fill(x, top, x + WindowPixels.px(3), top + mark, Palette.BRASS);
+            graphics.fill(x, y, x + width, y + height, Palette.fade(Palette.HIGHLIGHT, highlight * opacity));
+            graphics.fill(x, top, x + WindowPixels.px(3), top + mark, Palette.fade(Palette.BRASS, opacity));
         }
 
         @Override
@@ -51,7 +52,7 @@ public enum ButtonStyle {
     },
     LINK(TextStyle.BODY, true) {
         @Override
-        void renderPlate(GuiGraphics graphics, int x, int y, int width, int height, float highlight) {
+        void renderPlate(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float highlight, float opacity) {
         }
 
         @Override
@@ -70,7 +71,7 @@ public enum ButtonStyle {
         this.centered = centered;
     }
 
-    abstract void renderPlate(GuiGraphics graphics, int x, int y, int width, int height, float highlight);
+    abstract void renderPlate(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float highlight, float opacity);
 
     abstract int textColor(float highlight);
 
@@ -80,11 +81,13 @@ public enum ButtonStyle {
     }
 
     /** Draws in window pixels. */
-    public void render(GuiGraphics graphics, Component label, int x, int y, int width, int height, float highlight) {
-        renderPlate(graphics, x, y, width, height, highlight);
+    public void render(GuiGraphicsExtractor graphics, Component label, int x, int y, int width, int height, float highlight,
+                       float opacity) {
+        renderPlate(graphics, x, y, width, height, highlight, opacity);
         int padding = WindowPixels.px(PADDING);
         FormattedCharSequence line = text.fit(label, centered ? width : width - 2 * padding);
         int textX = centered ? x + (width - text.width(line)) / 2 : x + padding;
-        text.draw(graphics, line, textX, y + (height - text.capitalHeight()) / 2, textColor(highlight));
+        text.draw(graphics, line, textX, y + (height - text.capitalHeight()) / 2,
+            Palette.fade(textColor(highlight), opacity));
     }
 }
