@@ -58,7 +58,7 @@ public final class WelcomeScreen extends PixelScreen {
         SegmentedChoice<String> language = Languages.choice(x, y, languageWidth, this::rebuildWidgets);
         y = Math.max(add(language), add(Languages.moreButton(language, x + contentWidth, this))) + gap;
 
-        y = add(new Paragraph(x, y, contentWidth, Component.translatable("options.graphics"), TextStyle.LABEL, Palette.TEXT));
+        y = add(new Paragraph(x, y, contentWidth, Component.translatable("lullvane.settings.graphics"), TextStyle.LABEL, Palette.TEXT));
         for (GraphicsProfile choice : GraphicsProfile.values()) {
             Component remark = choice == recommended ? Component.translatable("lullvane.profile.recommended") : null;
             y = add(new ChoiceRow(x, y, contentWidth, choice.displayName(), remark, () -> profile == choice, () -> profile = choice)

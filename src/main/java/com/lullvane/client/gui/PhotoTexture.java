@@ -102,7 +102,7 @@ final class PhotoTexture implements TextureHandle, AutoCloseable {
     private static NativeImage[] decode(ResourceManager resources, Identifier location) {
         ByteBuffer file = null;
         try (InputStream stream = resources.open(location); MemoryStack stack = MemoryStack.stackPush()) {
-            file = TextureUtil.readResource(stream).flip();
+            file = TextureUtil.readResource(stream);
             IntBuffer width = stack.mallocInt(1);
             IntBuffer height = stack.mallocInt(1);
             ByteBuffer pixels = STBImage.stbi_load_from_memory(file, width, height, stack.mallocInt(1), RGBA_CHANNELS);

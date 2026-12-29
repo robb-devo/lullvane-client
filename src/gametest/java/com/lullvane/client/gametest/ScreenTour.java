@@ -191,6 +191,7 @@ public final class ScreenTour implements ClientModInitializer {
         client.settle();
         client.picture("settings_menu_below");
         client.scroll(20);
+        client.settle();
 
         client.click("lullvane.settings.menu.title_screen");
         client.click("gui.done");

@@ -175,7 +175,7 @@ public final class LullvaneSettingsScreen extends PixelScreen {
 
         int choiceStep = SegmentedChoice.rowHeight() + gap;
         secondY = twoColumns ? y : y + choiceStep;
-        content.add(new SegmentedChoice<>(x, y, column, Component.translatable("options.graphics"),
+        content.add(new SegmentedChoice<>(x, y, column, Component.translatable("lullvane.settings.graphics"),
             List.of(Detail.FAST, Detail.FANCY), Detail::displayName, () -> Detail.of(options),
             value -> value.apply(options)));
         content.add(new SegmentedChoice<>(secondX, secondY, column, Component.translatable("options.renderClouds"),
